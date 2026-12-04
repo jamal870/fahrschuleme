@@ -6,41 +6,35 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileDown, PenLine, Check, ChevronDown } from "lucide-react";
+import { FileDown, PenLine, Check, ChevronDown, Save } from "lucide-react";
 import { toast } from "sonner";
 import SignaturePad from "./SignaturePad";
-import { generateParticipantList, downloadPdf, type Participant } from "@/lib/pdf-generator";
+import { downloadPdf } from "@/lib/pdf-generator";
+import {
+  buildIndividualListPdf, fetchDefaultSignature, individualListFileName, toCh, type IndividualList, type PartState,
+} from "@/lib/individual-attendance";
 import { dayNameFromDateStr } from "@/lib/utils";
 
 interface Props {
   open: boolean;
   onClose: () => void;
-}
-
-interface PartState {
-  date: string; // JJJJ-MM-TT
-  time: string;
-  location: string;
-  present: boolean;
-  signature: string | null;
+  /** Bestehende Liste bearbeiten (leer = neue Liste) */
+  editing?: IndividualList | null;
+  onSaved?: () => void;
 }
 
 const DEFAULT_LOCATION = "Güterstrasse 12, 5430 Wettingen";
 const emptyPart = (): PartState => ({ date: "", time: "", location: DEFAULT_LOCATION, present: false, signature: null });
-const toCh = (iso: string): string => {
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : "";
-};
 
 /**
  * Einzel-Anwesenheitsliste: 1 Schüler, 3 Kursteile (M1–M3).
  * Das PDF hat dieselben Felder wie die normale Teilnehmerliste (Kurs, Datum, Zeit,
  * Ort, Fahrlehrer, Anzahl, Filter; Spalten Name, Telefon, Geb., FA-Nr., Zahlart,
  * Status, Anw., Unterschrift; Unterschrift Fahrlehrer). Pflicht sind nur Name und
- * die Kursdaten. Es wird nichts gespeichert und die normalen Teilnehmerlisten der
- * Kurstermine werden weder ergänzt noch verändert.
+ * die Kursdaten. Gespeichert wird in der eigenen Tabelle individual_attendance_lists;
+ * die normalen Teilnehmerlisten der Kurstermine werden weder ergänzt noch verändert.
  */
-const StudentAttendanceDialog = ({ open, onClose }: Props) => {
+const StudentAttendanceDialog = ({ open, onClose, editing, onSaved }: Props) => {
   const [name, setName] = useState("");
   const [parts, setParts] = useState<PartState[]>([emptyPart(), emptyPart(), emptyPart()]);
   const [signIdx, setSignIdx] = useState<number | null>(null);
@@ -58,16 +52,17 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
 
   useEffect(() => {
     if (!open) return;
-    // Tabelle ist nicht in den generierten Typen -> bewusst untypisiert (wie AttendanceDialog)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (supabase as any)
-      .from("instructor_default_signature")
-      .select("signature_data")
-      .eq("id", "default")
-      .maybeSingle()
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .then(({ data }: any) => setDefaultSig(data?.signature_data ?? null));
-  }, [open]);
+    fetchDefaultSignature().then(setDefaultSig).catch(() => setDefaultSig(null));
+    // Formular mit der bearbeiteten Liste füllen bzw. leeren
+    const e = editing;
+    setName(e?.name ?? ""); setAddress(e?.address ?? ""); setBirthDate(e?.birth_date ?? ""); setPhone(e?.phone ?? "");
+    setFaNumber(e?.fa_number ?? ""); setPaymentMethod(e?.payment_method ?? ""); setPaid(e?.paid ?? false);
+    setInstructor(e?.instructor ?? ""); setInstructorNumber(e?.instructor_number ?? "");
+    setParts(
+      [0, 1, 2].map((i) => ({ ...emptyPart(), ...(e?.parts?.[i] ?? {}) }))
+    );
+    setShowMore(!!(e && (e.phone || e.birth_date || e.fa_number || e.payment_method || e.paid || e.instructor)));
+  }, [open, editing]);
 
   const setPart = (i: number, patch: Partial<PartState>) =>
     setParts((prev) => prev.map((p, k) => (k === i ? { ...p, ...patch } : p)));
@@ -77,45 +72,39 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
     setParts([emptyPart(), emptyPart(), emptyPart()]);
   };
 
+  const current = () => ({
+    name: name.trim(), address: address.trim(), birth_date: birthDate.trim(), phone: phone.trim(),
+    fa_number: faNumber.trim(), payment_method: paymentMethod.trim(), paid,
+    instructor: instructor.trim(), instructor_number: instructorNumber.trim(), parts,
+  });
+
   const download = () => {
-    const dates = parts.map((p) => toCh(p.date));
-    const [first, ...rest] = name.trim().split(/\s+/);
-    const participants: Participant[] = parts.map((p, i) => ({
-      first_name: first || "",
-      last_name: rest.join(" "),
-      phone: phone.trim(),
-      birth_date: birthDate.trim(),
-      fa_number: faNumber.trim(),
-      payment_method: paymentMethod.trim(),
-      paid,
-      signature: p.signature,
-      present: p.present || !!p.signature,
-      note: [
-        `Teil ${i + 1}${dates[i] ? ` · ${dayNameFromDateStr(p.date) ? `${dayNameFromDateStr(p.date)}, ` : ""}${dates[i]}` : ""}${p.time.trim() ? ` · ${p.time.trim()}` : ""}`,
-        p.location.trim() ? `Ort: ${p.location.trim()}` : "",
-      ].filter(Boolean).join("\n"),
-    }));
-    const uniq = (vals: string[]) => Array.from(new Set(vals.map((v) => v.trim()).filter(Boolean)));
-    const doc = generateParticipantList(
-      {
-        title: "EINZELLISTE / ANWESENHEIT (EINZELKURS)",
-        part: "1, 2 und 3 (Einzelkurs)",
-        day: "",
-        date: dates.filter(Boolean).join(" · "),
-        time: uniq(parts.map((p) => p.time)).join(" · "),
-        location: uniq(parts.map((p) => p.location)).join(" · "),
-        extra_info: address.trim() ? [{ label: "Schüler-Adr.:", value: address.trim() }] : [],
-        instructor: instructor.trim() || null,
-        instructor_number: instructorNumber.trim() || null,
-        count_label: "1 Teilnehmer (3 Kursteile)",
-        instructor_signature: defaultSig,
-      },
-      participants,
-      "all"
-    );
-    const nm = name.trim().replace(/[^\wäöüÄÖÜ-]+/g, "_") || "Schueler";
-    downloadPdf(doc, `Anwesenheit_MGK_${nm}.pdf`);
+    const l = current();
+    downloadPdf(buildIndividualListPdf(l, defaultSig), individualListFileName(l.name));
     toast.success("PDF erstellt");
+  };
+
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    if (!name.trim()) { toast.error("Bitte einen Namen eintragen"); return; }
+    setSaving(true);
+    const l = current();
+    const firstDate = l.parts.map((p) => p.date).filter(Boolean).sort()[0] ?? null;
+    const row = { ...l, first_date: firstDate, updated_at: new Date().toISOString() };
+    // Tabelle ist nicht in den generierten Typen -> bewusst untypisiert
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const table = (supabase as any).from("individual_attendance_lists");
+    const { error } = editing ? await table.update(row).eq("id", editing.id) : await table.insert(row);
+    setSaving(false);
+    if (error) {
+      toast.error(error.code === "42P01" || /does not exist|schema cache/i.test(error.message ?? "")
+        ? "Tabelle fehlt noch: bitte die SQL-Migration ausführen (siehe Hinweis im Tab «Einzellisten»)."
+        : "Speichern fehlgeschlagen");
+      return;
+    }
+    toast.success("Einzelliste gespeichert");
+    onSaved?.();
+    onClose();
   };
 
   return (
@@ -194,9 +183,14 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
 
         <div className="flex justify-between gap-2 mt-2">
           <Button type="button" variant="ghost" size="sm" onClick={reset} className="font-body">Zurücksetzen</Button>
-          <Button type="button" onClick={download} className="font-body">
-            <FileDown className="w-4 h-4 mr-1" /> PDF erstellen
-          </Button>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" onClick={download} className="font-body">
+              <FileDown className="w-4 h-4 mr-1" /> PDF erstellen
+            </Button>
+            <Button type="button" onClick={save} disabled={saving} className="font-body">
+              <Save className="w-4 h-4 mr-1" /> {editing ? "Änderungen speichern" : "Speichern"}
+            </Button>
+          </div>
         </div>
 
         <Dialog open={signIdx !== null} onOpenChange={(v) => !v && setSignIdx(null)}>

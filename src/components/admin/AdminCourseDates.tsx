@@ -14,6 +14,7 @@ import { Plus, Pencil, Trash2, RefreshCw, Users, Copy, CalendarPlus, ChevronLeft
 import { generateParticipantList, downloadPdf, type Participant } from "@/lib/pdf-generator";
 import AttendanceDialog from "./AttendanceDialog";
 import StudentAttendanceDialog from "./StudentAttendanceDialog";
+import IndividualListsPanel from "./IndividualListsPanel";
 import ManualParticipantDialog from "./ManualParticipantDialog";
 import AsaImportDialog from "./AsaImportDialog";
 import type { Tables } from "@/integrations/supabase/types";
@@ -74,6 +75,7 @@ const AdminCourseDates = () => {
   const [asaOpen, setAsaOpen] = useState(false);
   const [attendanceCourse, setAttendanceCourse] = useState<CourseDate | null>(null);
   const [studentListOpen, setStudentListOpen] = useState(false);
+  const [individualRefresh, setIndividualRefresh] = useState(0);
   const [addParticipantCourse, setAddParticipantCourse] = useState<CourseDate | null>(null);
   const [calMonth, setCalMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [showPast, setShowPast] = useState(false);
@@ -397,6 +399,7 @@ const AdminCourseDates = () => {
         <TabsList>
           <TabsTrigger value="list" className="font-heading text-xs">Liste</TabsTrigger>
           <TabsTrigger value="calendar" className="font-heading text-xs">Kalender</TabsTrigger>
+          <TabsTrigger value="individual" className="font-heading text-xs">Einzellisten</TabsTrigger>
         </TabsList>
 
         <TabsContent value="list">
@@ -525,6 +528,10 @@ const AdminCourseDates = () => {
           </Card>
         </TabsContent>
 
+        <TabsContent value="individual">
+          <IndividualListsPanel refreshKey={individualRefresh} onNew={() => setStudentListOpen(true)} />
+        </TabsContent>
+
         <TabsContent value="calendar">
           <Card>
             <CardContent className="p-4">
@@ -570,7 +577,7 @@ const AdminCourseDates = () => {
 
       <AsaImportDialog open={asaOpen} onClose={() => setAsaOpen(false)} onImported={fetchCourses} />
       <BulkCreateDialog open={bulkOpen} onClose={() => setBulkOpen(false)} onCreated={fetchCourses} />
-      <StudentAttendanceDialog open={studentListOpen} onClose={() => setStudentListOpen(false)} />
+      <StudentAttendanceDialog open={studentListOpen} onClose={() => setStudentListOpen(false)} onSaved={() => setIndividualRefresh((n) => n + 1)} />
       <AttendanceDialog course={attendanceCourse} open={!!attendanceCourse} onClose={() => setAttendanceCourse(null)} />
       <ManualParticipantDialog
         course={addParticipantCourse}
