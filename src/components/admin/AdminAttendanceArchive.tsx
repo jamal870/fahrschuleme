@@ -17,6 +17,7 @@ import {
 /** Ein Eintrag = ein Schüler an einem Kurstag */
 interface Entry {
   key: string;
+  section: Section;
   groupKey: string;
   groupTitle: string;
   date: string | null; // JJJJ-MM-TT
@@ -29,6 +30,17 @@ interface Entry {
   signature: string | null;
   pdf: () => void;
 }
+
+type Section = "1" | "2" | "3" | "single";
+const SECTIONS: { value: "all" | Section; label: string }[] = [
+  { value: "all", label: "Alle" },
+  { value: "1", label: "Teil 1" },
+  { value: "2", label: "Teil 2" },
+  { value: "3", label: "Teil 3" },
+  { value: "single", label: "Einzeln" },
+];
+const PAGE_SIZE = 15;
+const sectionOfPart = (part: number): Section => (part === 1 || part === 2 || part === 3 ? (String(part) as Section) : "1");
 
 const toCh = (iso?: string | null) => {
   const m = (iso ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -93,14 +105,14 @@ const AdminAttendanceArchive = () => {
     const out: Entry[] = [];
     archive.forEach((r) => {
       (r.entries ?? []).forEach((e, idx) => out.push({
-        key: `a-${r.id}-${idx}`, groupKey: `a-${r.id}`, groupTitle: `MGK Teil ${r.part}`, date: r.course_date, kind: `MGK Teil ${r.part}`, name: e.name || `${e.first_name} ${e.last_name}`.trim(),
+        key: `a-${r.id}-${idx}`, section: sectionOfPart(Number(r.part)), groupKey: `a-${r.id}`, groupTitle: `MGK Teil ${r.part}`, date: r.course_date, kind: `MGK Teil ${r.part}`, name: e.name || `${e.first_name} ${e.last_name}`.trim(),
         phone: e.phone, time: r.time, location: r.location, present: e.present, signature: e.signature,
         pdf: () => downloadPdf(buildArchivePdf(r), `Anwesenheit_MGK${r.part}_${(r.date_label || "").replace(/\./g, "-")}.pdf`),
       }));
     });
     individual.forEach((l) => {
       (l.parts ?? []).forEach((p, idx) => out.push({
-        key: `i-${l.id}-${idx}`, groupKey: `i-${l.id}`, groupTitle: `Einzelkurs · ${l.name || "ohne Namen"}`, date: p.date || null, kind: `Einzelkurs Teil ${idx + 1}`, name: l.name, phone: l.phone,
+        key: `i-${l.id}-${idx}`, section: "single", groupKey: `i-${l.id}`, groupTitle: `Einzelkurs · ${l.name || "ohne Namen"}`, date: p.date || null, kind: `Einzelkurs Teil ${idx + 1}`, name: l.name, phone: l.phone,
         time: p.time, location: p.location, present: p.present || !!p.signature, signature: p.signature,
         pdf: async () => {
           const sig = await fetchDefaultSignature().catch(() => null);
@@ -124,19 +136,29 @@ const AdminAttendanceArchive = () => {
       .sort((x, y) => (y.date ?? "").localeCompare(x.date ?? "") || x.name.localeCompare(y.name));
   }, [entries, search, from, to, onlyPresent]);
 
-  const presentCount = filtered.filter((e) => e.present).length;
+  // Abschnitte: Teil 1 / 2 / 3 / Einzeln (Zähler nach Suche/Filter, ohne Abschnittsfilter)
+  const [section, setSection] = useState<"all" | Section>("all");
+  const sectionCounts = useMemo(() => {
+    const c: Record<string, Set<string>> = { "1": new Set(), "2": new Set(), "3": new Set(), single: new Set() };
+    filtered.forEach((e) => c[e.section].add(e.groupKey));
+    return { all: new Set(filtered.map((e) => e.groupKey)).size, "1": c["1"].size, "2": c["2"].size, "3": c["3"].size, single: c.single.size };
+  }, [filtered]);
+  const shown = useMemo(() => (section === "all" ? filtered : filtered.filter((e) => e.section === section)), [filtered, section]);
+  const presentCount = shown.filter((e) => e.present).length;
 
   // Nach Kurs gruppieren (ein Kurstag bzw. eine Einzelliste = eine Gruppe), Reihenfolge wie die sortierte Liste
   const groups = useMemo(() => {
     const map = new Map<string, { key: string; title: string; date: string | null; time: string; location: string; entries: Entry[] }>();
-    filtered.forEach((e) => {
+    shown.forEach((e) => {
       let g = map.get(e.groupKey);
       if (!g) { g = { key: e.groupKey, title: e.groupTitle, date: e.date, time: e.time, location: e.location, entries: [] }; map.set(e.groupKey, g); }
       g.entries.push(e);
     });
     return Array.from(map.values());
-  }, [filtered]);
+  }, [shown]);
 
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  useEffect(() => { setVisible(PAGE_SIZE); }, [section, search, from, to, onlyPresent]);
   const [openKeys, setOpenKeys] = useState<Set<string>>(new Set());
   // Bei Suche/Filter alles aufgeklappt, sonst zugeklappt (kurze Übersicht pro Kurs)
   const filtersActive = !!(search.trim() || from || to || onlyPresent);
@@ -186,16 +208,24 @@ const AdminAttendanceArchive = () => {
           </p>
         )}
         <p className="px-4 py-2 text-xs text-muted-foreground font-body">
-          {groups.length} Kurse · {filtered.length} Einträge · {presentCount} anwesend · nach Kurs gruppiert, neueste zuerst. Gruppenlisten erscheinen hier, sobald du im Kurstermin
+          {groups.length} Kurse · {shown.length} Einträge · {presentCount} anwesend · nach Kurs gruppiert, neueste zuerst. Gruppenlisten erscheinen hier, sobald du im Kurstermin
           «Abschliessen &amp; archivieren» klickst oder die Liste als PDF herunterlädst. Einzellisten erscheinen automatisch.
         </p>
+        <div className="px-4 pb-2 flex flex-wrap gap-2">
+          {SECTIONS.map((sct) => (
+            <Button key={sct.value} size="sm" variant={section === sct.value ? "default" : "outline"} className="font-body h-8"
+              onClick={() => setSection(sct.value)}>
+              {sct.label} <span className="ml-1 opacity-70">({sectionCounts[sct.value]})</span>
+            </Button>
+          ))}
+        </div>
         {!filtersActive && groups.length > 0 && (
           <div className="px-4 pb-2 flex gap-2">
             <Button variant="ghost" size="sm" className="font-body h-7 px-2" onClick={() => setOpenKeys(new Set(groups.map((g) => g.key)))}>Alle aufklappen</Button>
             <Button variant="ghost" size="sm" className="font-body h-7 px-2" onClick={() => setOpenKeys(new Set())}>Alle zuklappen</Button>
           </div>
         )}
-        {loading ? <p className="p-6 text-muted-foreground text-center font-body">Laden...</p> : filtered.length === 0 ? (
+        {loading ? <p className="p-6 text-muted-foreground text-center font-body">Laden...</p> : shown.length === 0 ? (
           <p className="p-6 text-muted-foreground text-center font-body">Keine Einträge gefunden.</p>
         ) : (
           <Table>
@@ -211,7 +241,7 @@ const AdminAttendanceArchive = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {groups.map((g) => {
+              {groups.slice(0, visible).map((g) => {
                 const open = isOpen(g.key);
                 const present = g.entries.filter((e) => e.present).length;
                 return [
@@ -251,6 +281,13 @@ const AdminAttendanceArchive = () => {
               })}
             </TableBody>
           </Table>
+        )}
+        {!loading && groups.length > visible && (
+          <div className="p-3 text-center border-t">
+            <Button variant="outline" size="sm" className="font-body" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+              Weitere {Math.min(PAGE_SIZE, groups.length - visible)} Kurse anzeigen ({groups.length - visible} übrig)
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>
