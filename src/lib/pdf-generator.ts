@@ -8,7 +8,7 @@ import jsPDF from "jspdf";
 import { tenantConfig } from "@/config/tenant";
 // Verkleinerte Fassung (600 px) von public/logo-fahrschule-me.png, als Data-URL
 // eingebettet, damit addLogo synchron bleibt.
-import logoPdfDataUrl from "@/assets/logo-fahrschule-me-pdf.png?inline";
+import { LOGO_PDF_DATA_URL as logoPdfDataUrl } from "@/assets/logo-fahrschule-me-pdf";
 
 // ── Brand Colors ──
 // Matches the real site brand (src/index.css --primary: 195 90% 55% ≈
@@ -65,15 +65,18 @@ function addLogo(doc: jsPDF) {
 
   // Neues Logo «Fahrschule Me im Ring» auf weissem Badge im Kopfband.
   // Schlägt das Einbetten fehl, bleibt der bisherige Text-Kopf.
-  try {
-    const LOGO_H = 26; // mm, Seitenverhältnis 1600:1347
-    const LOGO_W = LOGO_H * (1600 / 1347);
-    doc.setFillColor(...WHITE);
-    doc.roundedRect(18, 3, LOGO_W + 4, LOGO_H, 2, 2, "F");
-    doc.addImage(logoPdfDataUrl, "PNG", 20, 3, LOGO_W, LOGO_H, "fahrschule-me-logo", "FAST");
-    return 40;
-  } catch {
-    // Fallback: Text-Kopf unten
+  // Nur mit gültiger Data-URL (Vite-Build); sonst ohne Badge direkt Text-Kopf.
+  if (typeof logoPdfDataUrl === "string" && logoPdfDataUrl.startsWith("data:image/png")) {
+    try {
+      const LOGO_H = 26; // mm, Seitenverhältnis 1600:1347
+      const LOGO_W = LOGO_H * (1600 / 1347);
+      doc.setFillColor(...WHITE);
+      doc.roundedRect(18, 3, LOGO_W + 4, LOGO_H, 2, 2, "F");
+      doc.addImage(logoPdfDataUrl, "PNG", 20, 3, LOGO_W, LOGO_H, "fahrschule-me-logo", "FAST");
+      return 40;
+    } catch {
+      // Fallback: Text-Kopf unten
+    }
   }
 
   // "DRIVE" in white bold
