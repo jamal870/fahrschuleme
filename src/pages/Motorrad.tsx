@@ -73,10 +73,10 @@ const Motorrad = () => (
           ))}
         </div>
         <div className="flex flex-wrap gap-4 mt-8">
-          <Link to="/kurstermine/" className="inline-flex items-center justify-center px-6 py-3 border-2 border-primary text-primary font-heading font-bold text-sm hover:bg-primary/10 transition-colors">
+          <Link to="/kurstermine/" className="rounded-[var(--radius-inline)] inline-flex items-center justify-center px-6 py-3 border-2 border-primary text-primary font-heading font-bold text-sm hover:bg-primary/10 transition-colors">
             Grundkurs-Termine in Wettingen ansehen
           </Link>
-          <Link to="/grundkurs/" className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground font-heading font-bold text-sm hover:opacity-90 transition-opacity">
+          <Link to="/grundkurs/" className="rounded-[var(--radius-inline)] inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground font-heading font-bold text-sm hover:opacity-90 transition-opacity">
             Motorrad-Grundkurs buchen
           </Link>
         </div>

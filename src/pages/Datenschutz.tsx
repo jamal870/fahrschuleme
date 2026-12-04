@@ -20,7 +20,7 @@ const Datenschutz = () => {
         </div>
       </nav>
       <main className="max-w-3xl mx-auto px-6 py-12 font-body text-foreground">
-        <h1 className="text-4xl font-heading font-bold mb-2">Datenschutzerklärung</h1>
+        <h1 className="text-3xl sm:text-4xl font-heading font-bold mb-2 break-words">Datenschutzerklärung</h1>
         <p className="text-primary font-heading font-bold uppercase tracking-wide text-sm mb-8">{b.name}</p>
 
         <section className="space-y-2 mb-8">
