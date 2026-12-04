@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { generateParticipantList, type Participant } from "@/lib/pdf-generator";
 import { dayNameFromDateStr } from "@/lib/utils";
+import type { AttendanceRow } from "@/lib/attendance-loader";
 
 /** Ein Teilnehmer im archivierten Stand einer Gruppenliste */
 export interface ArchiveEntry {
@@ -60,8 +61,25 @@ export interface ArchiveCourseInfo {
   instructor_signature: string | null;
 }
 
-/** Speichert (oder aktualisiert) den Stand einer Gruppenliste im Archiv. */
-export const archiveGroupList = async (info: ArchiveCourseInfo, entries: ArchiveEntry[]) => {
+/** Teilnehmerzeilen -> Archiv-Einträge (gemeinsames Mapping für Dialog und Nach-Archivierung) */
+export const rowsToArchiveEntries = (rows: AttendanceRow[]): ArchiveEntry[] =>
+  rows.map((r) => ({
+    booking_id: r.booking_id,
+    name: `${r.first_name} ${r.last_name}`.trim(),
+    first_name: r.first_name, last_name: r.last_name, phone: r.phone, birth_date: r.birth_date,
+    fa_number: r.fa_number, payment_method: r.payment_method,
+    paid: r.payment_status === "paid", paid_amount: r.paid_amount, total_price: r.total_price,
+    present: r.present || !!r.signature_data,
+    signature: r.signature_data ?? null,
+  }));
+
+/** Speichert (oder aktualisiert) den Stand einer Gruppenliste im Archiv.
+ * Mit ignoreDuplicates bleibt ein vorhandener Eintrag unverändert. */
+export const archiveGroupList = async (
+  info: ArchiveCourseInfo,
+  entries: ArchiveEntry[],
+  opts?: { ignoreDuplicates?: boolean },
+) => {
   const row = {
     course_date_id: info.course_date_id,
     course_date: chToIso(info.date_label),
@@ -78,7 +96,10 @@ export const archiveGroupList = async (info: ArchiveCourseInfo, entries: Archive
   };
   // Tabelle ist nicht in den generierten Typen -> bewusst untypisiert
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (supabase as any).from("attendance_archive").upsert(row, { onConflict: "course_date_id" });
+  return (supabase as any).from("attendance_archive").upsert(row, {
+    onConflict: "course_date_id",
+    ...(opts?.ignoreDuplicates ? { ignoreDuplicates: true } : {}),
+  });
 };
 
 /** PDF einer archivierten Gruppenliste (gleiche Vorlage wie die normale Teilnehmerliste). */

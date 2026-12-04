@@ -16,29 +16,11 @@ import PaymentDialog from "./PaymentDialog";
 import { chf, paymentStatusLabel, type BookingPayment } from "@/lib/payments";
 import { generateParticipantList, downloadPdf, type Participant, type ParticipantFilter } from "@/lib/pdf-generator";
 import { Badge } from "@/components/ui/badge";
-import { archiveGroupList, isMissingTable, MIGRATION_ARCHIVE_HINT, type ArchiveEntry } from "@/lib/attendance-archive";
+import { archiveGroupList, rowsToArchiveEntries, isMissingTable, MIGRATION_ARCHIVE_HINT } from "@/lib/attendance-archive";
+import { loadCourseAttendance, type AttendanceRow } from "@/lib/attendance-loader";
 import type { Tables } from "@/integrations/supabase/types";
 
 type CourseDate = Tables<"course_dates">;
-
-interface AttendanceRow {
-  booking_id: string;
-  first_name: string;
-  last_name: string;
-  phone: string;
-  email: string;
-  birth_date: string;
-  fa_number: string;
-  payment_method: string;
-  payment_status: string;
-  /** Gesamtbetrag der Buchung (alle Teile) */
-  total_price: number;
-  /** Summe aller erfassten Zahlungen der Buchung */
-  paid_amount: number;
-  signature_id?: string;
-  signature_data?: string | null;
-  present: boolean;
-}
 
 interface Props {
   course: CourseDate | null;
@@ -71,69 +53,11 @@ const AttendanceDialog = ({ course, open, onClose }: Props) => {
   const load = async () => {
     if (!course) return;
     setLoading(true);
-    const { data: items, error } = await supabase
-      .from("booking_items")
-      .select("booking_id, bookings!inner(id, first_name, last_name, phone, email, birth_date, fa_number, payment_method, payment_status, status, total_price)")
-      .eq("course_date_id", course.id);
-    if (error) { toast.error("Fehler beim Laden"); setLoading(false); return; }
-
-    // Fahrlehrer-Unterschrift (Tabelle fehlt evtl. noch -> still ignorieren)
-    const { data: instr } = await (supabase as any)
-      .from("course_instructor_signatures")
-      .select("signature_data")
-      .eq("course_date_id", course.id)
-      .maybeSingle();
-    setInstrSig(instr?.signature_data ?? null);
-    const { data: def } = await (supabase as any)
-      .from("instructor_default_signature")
-      .select("signature_data")
-      .eq("id", "default")
-      .maybeSingle();
-    setDefaultSig(def?.signature_data ?? null);
-
-    const bookings = (items || [])
-      .map((it: any) => it.bookings)
-      .filter((b: any) => b && b.status === "confirmed");
-
-    const bookingIds = bookings.map((b: any) => b.id);
-    let sigs: any[] = [];
-    if (bookingIds.length > 0) {
-      const { data } = await supabase
-        .from("course_signatures")
-        .select("*")
-        .eq("course_date_id", course.id)
-        .in("booking_id", bookingIds);
-      sigs = data || [];
-    }
-    const sigMap = new Map(sigs.map((s) => [s.booking_id, s]));
-
-    // Erfasste Zahlungen (Teilzahlungen) je Buchung summieren
-    const paidMap = new Map<string, number>();
-    if (bookingIds.length > 0) {
-      const { data: pays } = await (supabase as any)
-        .from("booking_payments")
-        .select("booking_id, amount")
-        .in("booking_id", bookingIds);
-      ((pays as BookingPayment[]) || []).forEach((p) => {
-        paidMap.set(p.booking_id, (paidMap.get(p.booking_id) ?? 0) + Number(p.amount || 0));
-      });
-    }
-
-    setRows(bookings.map((b: any) => {
-      const s = sigMap.get(b.id);
-      return {
-        booking_id: b.id,
-        first_name: b.first_name, last_name: b.last_name,
-        phone: b.phone, email: b.email,
-        birth_date: b.birth_date,
-        fa_number: b.fa_number, payment_method: b.payment_method,
-        payment_status: b.payment_status || "pending",
-        total_price: Number(b.total_price || 0),
-        paid_amount: paidMap.get(b.id) ?? 0,
-        signature_id: s?.id, signature_data: s?.signature_data,
-        present: s?.present ?? false,
-      };
-    }));
+    const res = await loadCourseAttendance(course.id);
+    if (res.error) { toast.error("Fehler beim Laden"); setLoading(false); return; }
+    setInstrSig(res.instrSig);
+    setDefaultSig(res.defaultSig);
+    setRows(res.rows);
     setLoading(false);
   };
 
@@ -259,15 +183,7 @@ const AttendanceDialog = ({ course, open, onClose }: Props) => {
     if (!course) return;
     const dm = pdfDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const listDate = dm ? `${dm[3]}.${dm[2]}.${dm[1]}` : course.date;
-    const entries: ArchiveEntry[] = rows.map((r) => ({
-      booking_id: r.booking_id,
-      name: `${r.first_name} ${r.last_name}`.trim(),
-      first_name: r.first_name, last_name: r.last_name, phone: r.phone, birth_date: r.birth_date,
-      fa_number: r.fa_number, payment_method: r.payment_method,
-      paid: r.payment_status === "paid", paid_amount: r.paid_amount, total_price: r.total_price,
-      present: r.present || !!r.signature_data,
-      signature: r.signature_data ?? null,
-    }));
+    const entries = rowsToArchiveEntries(rows);
     const { error } = await archiveGroupList(
       {
         course_date_id: course.id, part: Number(course.part), date_label: listDate,
