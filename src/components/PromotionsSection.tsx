@@ -46,7 +46,7 @@ const PromotionsSection = () => {
     >
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-4 py-1.5 mb-4 border border-primary/40 rounded-md">
+          <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-4 py-1.5 mb-4 border border-primary/40 rounded-[var(--radius-inline)]">
             <Sparkles className="w-3.5 h-3.5" />
             <span className="text-xs font-heading font-bold uppercase tracking-widest">Limitierte Aktionen</span>
           </div>
@@ -70,7 +70,7 @@ const PromotionsSection = () => {
           {items.map((p, idx) => (
             <article
               key={p.id}
-              className="group relative bg-card border border-border rounded-xl shadow-soft p-7 md:p-10 flex flex-col overflow-hidden"
+              className="group relative bg-card border border-border rounded-[var(--radius-inline)] shadow-soft p-7 md:p-10 flex flex-col overflow-hidden"
             >
               {/* Top accent stripe */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />

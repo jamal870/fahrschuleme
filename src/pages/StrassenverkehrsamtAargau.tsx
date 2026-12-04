@@ -109,7 +109,7 @@ const StrassenverkehrsamtAargau = () => {
 
       <main className="max-w-4xl mx-auto px-6 py-12 font-body text-foreground">
         {/* Kontakt-Box */}
-        <section className="bg-primary/5 border border-primary/20 rounded-lg p-6 mb-12" style={{ borderRadius: "3px" }}>
+        <section className="bg-primary/5 border border-primary/20 p-6 mb-12" style={{ borderRadius: "3px" }}>
           <h2 className="text-xl font-heading font-bold text-foreground mb-4 flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" /> Strassenverkehrsamt Aargau – Standort & Kontakt
           </h2>

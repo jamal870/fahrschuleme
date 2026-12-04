@@ -51,7 +51,7 @@ const FahrstundenPromotions = () => {
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 bg-primary-foreground/20 px-3 py-1.5 mb-3 border border-primary-foreground/40 rounded-md">
+            <div className="inline-flex items-center gap-2 bg-primary-foreground/20 px-3 py-1.5 mb-3 border border-primary-foreground/40 rounded-[var(--radius-inline)]">
               <Sparkles className="w-3.5 h-3.5" />
               <span className="text-xs font-heading font-bold uppercase tracking-widest">Aktuelle Fahrstunden-Aktionen</span>
             </div>
@@ -60,7 +60,7 @@ const FahrstundenPromotions = () => {
           </div>
           <Link
             to="/angebote/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-foreground text-primary font-heading font-bold text-xs uppercase tracking-wide hover:opacity-90 shrink-0 rounded-lg"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-foreground text-primary font-heading font-bold text-xs uppercase tracking-wide hover:opacity-90 shrink-0 rounded-[var(--radius-inline)]"
           >
             Alle Angebote <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -70,7 +70,7 @@ const FahrstundenPromotions = () => {
           {items.map((p) => (
             <article
               key={p.id}
-              className="group relative bg-background text-foreground border border-border rounded-xl shadow-soft p-6 md:p-8 flex flex-col overflow-hidden"
+              className="group relative bg-background text-foreground border border-border rounded-[var(--radius-inline)] shadow-soft p-6 md:p-8 flex flex-col overflow-hidden"
             >
               <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
               {p.badge && (
@@ -136,7 +136,7 @@ const Fahrstunden = () => (
     </header>
 
       <section className="bg-card py-10">
-        <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+        <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
           <h2 className="text-2xl font-heading font-bold text-foreground">Auto und Motorrad: Unterricht passend zu deinem Lernstand</h2>
           <p>Bei den Auto- und Motorrad-Fahrstunden in Wettingen steht dein aktueller Lernstand im Mittelpunkt. Ob du zum ersten Mal am Steuer sitzt, nach einer Pause wieder einsteigst oder einzelne Situationen vor der Prüfung üben möchtest: Besprich deine Vorerfahrung und deine Ziele mit deinem Fahrlehrer. So lässt sich klären, welche Übungen für deinen nächsten Schritt sinnvoll sind.</p>
           <p>Zur Vorbereitung auf die Fahrstunde helfen konkrete Fragen: Möchtest du das Anfahren sicherer beherrschen, den Blick im Verkehr schulen oder anspruchsvolle Verkehrssituationen üben? Notiere, was dir noch Schwierigkeiten macht. Die Preise und verfügbaren Pakete findest du auf unserer Preisseite. Für die Terminvereinbarung kannst du die verlinkte Fahrschul-App nutzen oder direkt Kontakt aufnehmen.</p>
@@ -146,7 +146,7 @@ const Fahrstunden = () => (
     <FahrstundenPromotions />
 
       <section className="bg-card py-10">
-        <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+        <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
           <h2 className="text-2xl font-heading font-bold text-foreground">Gezielt auf die Motorrad-Prüfung vorbereiten</h2>
           <p>Sicher fahren zu können reicht für die praktische Prüfung nicht allein. Es kommt auch darauf an, vorausschauend zu fahren, Verkehrssituationen richtig einzuschätzen und ruhig zu bleiben. Genau das trainierst du in gezielten Motorrad-Lektionen.</p>
           <p>Kurz vor der Prüfung bietet sich eine Vor-Prüfungsfahrt an. Du fährst unter Prüfungsbedingungen, bekommst direkte Rückmeldung und weisst, woran du noch arbeiten solltest.</p>
@@ -206,7 +206,7 @@ const Fahrstunden = () => (
     </div>
 
     <section className="bg-card py-10">
-      <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-3">
+      <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-3">
         <h2 className="text-2xl font-heading font-bold text-foreground">Einzellektion oder Abo?</h2>
         <p>Die Preisübersicht unterscheidet zwischen einzelnen Auto-Fahrstunden, Doppellektionen sowie 10er- und 20er-Abos. Für Motorrad-Fahrstunden sind eigene Angebote aufgeführt. Vergleiche jeweils die Beschreibung der gewünschten Leistung; Auto- und Motorrad-Angebote haben unterschiedliche Umfänge. Die aktuellen Beträge findest du auf der Preisseite, ohne zwischen verschiedenen Angebotsseiten rechnen zu müssen.</p>
       </div>
