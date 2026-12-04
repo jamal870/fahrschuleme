@@ -491,13 +491,15 @@ export function generateReceipt(data: BookingData): jsPDF {
 // ═══════════════════════════════════════════════════════════════
 
 export interface ParticipantCourseInfo {
-  part: number;
+  part: number | string;
   date: string;
   day: string;
   time: string;
   location: string;
   instructor?: string | null;
   instructor_number?: string | null;
+  /** Überschreibt die Zeile "Anzahl" (z. B. bei Einzelliste mit 3 Kursteilen) */
+  count_label?: string | null;
   /** Unterschrift des Fahrlehrers als PNG-Data-URL (optional) */
   instructor_signature?: string | null;
 }
@@ -515,6 +517,8 @@ export interface Participant {
   total_price?: number;
   signature?: string | null;
   present?: boolean;
+  /** Zusatzzeile unter dem Namen (z. B. "Teil 1 · 20.11.2026") */
+  note?: string;
 }
 
 export type ParticipantFilter = "all" | "paid" | "unpaid";
@@ -548,12 +552,12 @@ export function generateParticipantList(
   let ly = y;
   let ry = y;
   ly = addKeyValue(doc, "Kurs:", `MGK Teil ${course.part}`, ly, leftX, leftX + 25);
-  ly = addKeyValue(doc, "Datum:", `${course.day}, ${course.date}`, ly, leftX, leftX + 25);
+  ly = addKeyValue(doc, "Datum:", [course.day, course.date].filter(Boolean).join(", "), ly, leftX, leftX + 25);
   ly = addKeyValue(doc, "Zeit:", course.time, ly, leftX, leftX + 25);
   ry = addKeyValue(doc, "Ort:", course.location, ry, rightX, rightX + 30);
   if (course.instructor) ry = addKeyValue(doc, "Fahrlehrer:", course.instructor, ry, rightX, rightX + 30);
   if (course.instructor_number) ry = addKeyValue(doc, "Fahrlehrer-Nr.:", course.instructor_number, ry, rightX, rightX + 30);
-  ry = addKeyValue(doc, "Anzahl:", `${filtered.length} von ${participants.length} Teilnehmer`, ry, rightX, rightX + 30);
+  ry = addKeyValue(doc, "Anzahl:", course.count_label || `${filtered.length} von ${participants.length} Teilnehmer`, ry, rightX, rightX + 30);
   ry = addKeyValue(doc, "Filter:", filterLabel, ry, rightX, rightX + 30);
   y = Math.max(ly, ry) + 4;
 
@@ -606,7 +610,7 @@ export function generateParticipantList(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
     const wrapped: Record<number, string[]> = {
-      1: wrap(`${p.first_name} ${p.last_name}`.trim(), cols[1].w),
+      1: [...wrap(`${p.first_name} ${p.last_name}`.trim(), cols[1].w), ...(p.note ? wrap(p.note, cols[1].w) : [])],
       2: wrap(p.phone || "–", cols[2].w),
       3: wrap(p.birth_date || "–", cols[3].w),
       4: wrap(p.fa_number || "–", cols[4].w),
@@ -735,84 +739,6 @@ export function generateParticipantList(
     course.instructor_number ? ` (Nr. ${course.instructor_number})` : "",
   ].join("");
   doc.text(instructorLabel, sigX, sigLineY + 4);
-
-  addFooter(doc);
-  return doc;
-}
-
-// ── Einzel-Anwesenheitsliste: 1 Schüler, 3 Kursteile ──
-
-export interface StudentAttendancePart {
-  part: number;
-  /** Anzeigetext, z. B. "Freitag, 20.11.2026" (leer = von Hand ausfüllen) */
-  date: string;
-  /** Unterschrift des Schülers als PNG-Data-URL (leer = auf Papier unterschreiben) */
-  signature?: string | null;
-}
-
-export function generateStudentAttendanceList(
-  student: { name: string; date: string },
-  parts: StudentAttendancePart[]
-): jsPDF {
-  const doc = new jsPDF({ orientation: "landscape" });
-  let y = addLogo(doc);
-  y = addAccentBar(doc, y, 257);
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.setTextColor(...DARK);
-  doc.text("ANWESENHEIT MOTORRAD-GRUNDKURS (MGK)", 20, y + 4);
-  y += 14;
-
-  let ly = addKeyValue(doc, "Name:", student.name || "______________________________", y, 20, 40);
-  ly = addKeyValue(doc, "Datum:", student.date || "______________", ly, 20, 40);
-  y = ly + 6;
-
-  const cols = [
-    { label: "Kursteil", x: 20, w: 40 },
-    { label: "Datum", x: 60, w: 80 },
-    { label: "Unterschrift", x: 140, w: 137 },
-  ];
-
-  doc.setFillColor(...CYAN);
-  doc.rect(20, y, 257, 8, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.setTextColor(...WHITE);
-  cols.forEach((c) => doc.text(c.label, c.x + 1, y + 5.5));
-  y += 8;
-
-  const ROW_H = 26;
-  parts.forEach((p, i) => {
-    if (i % 2 === 0) {
-      doc.setFillColor(...BG_WARM);
-      doc.rect(20, y, 257, ROW_H, "F");
-    }
-    doc.setDrawColor(...LIGHT_GRAY);
-    cols.forEach((c) => doc.line(c.x, y, c.x, y + ROW_H));
-    doc.line(277, y, 277, y + ROW_H);
-    doc.line(20, y + ROW_H, 277, y + ROW_H);
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...DARK);
-    doc.text(`MGK Teil ${p.part}`, cols[0].x + 2, y + ROW_H / 2 + 1.5);
-    doc.setFont("helvetica", "normal");
-    doc.text(p.date || "", cols[1].x + 2, y + ROW_H / 2 + 1.5);
-
-    if (p.signature) {
-      try {
-        doc.addImage(p.signature, "PNG", cols[2].x + 2, y + 1.5, cols[2].w - 4, ROW_H - 3);
-      } catch (_e) { /* ungültiges Bild ignorieren */ }
-    }
-    y += ROW_H;
-  });
-
-  y += 8;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(...GRAY);
-  doc.text("Mit der Unterschrift bestätigt der/die Schüler/in die Teilnahme am jeweiligen Kursteil.", 20, y);
 
   addFooter(doc);
   return doc;
