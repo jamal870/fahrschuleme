@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Bike, LogOut, Globe } from "lucide-react";
 import { toast } from "sonner";
 import AdminCourseDates from "@/components/admin/AdminCourseDates";
+import AdminAttendanceArchive from "@/components/admin/AdminAttendanceArchive";
 import AdminBookings from "@/components/admin/AdminBookings";
 import AdminParticipants from "@/components/admin/AdminParticipants";
 
@@ -123,6 +124,7 @@ const Admin = () => {
           <TabsList className="bg-card border border-border p-1.5 h-auto flex-wrap gap-1 rounded-lg shadow-soft">
             {[
               ["courses", "Kurstermine"],
+              ["attendance", "Anwesenheitslisten"],
               ["photo", "Foto-Planung"],
               ["bookings", "Buchungen"],
               ["finance", "Finanzen"],
@@ -147,6 +149,7 @@ const Admin = () => {
 
 
           <TabsContent value="courses"><AdminErrorBoundary label="Kurstermine"><AdminCourseDates /></AdminErrorBoundary></TabsContent>
+          <TabsContent value="attendance"><AdminErrorBoundary label="Anwesenheitslisten"><AdminAttendanceArchive /></AdminErrorBoundary></TabsContent>
           <TabsContent value="photo"><AdminErrorBoundary label="Foto-Planung"><AdminPhotoImport /></AdminErrorBoundary></TabsContent>
           <TabsContent value="bookings"><AdminErrorBoundary label="Buchungen"><AdminBookings /></AdminErrorBoundary></TabsContent>
           <TabsContent value="finance"><AdminErrorBoundary label="Finanzen"><AdminFinance /></AdminErrorBoundary></TabsContent>
