@@ -1,0 +1,215 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FileDown, PenLine, Check, ChevronDown } from "lucide-react";
+import { toast } from "sonner";
+import SignaturePad from "./SignaturePad";
+import { generateParticipantList, downloadPdf, type Participant } from "@/lib/pdf-generator";
+import { dayNameFromDateStr } from "@/lib/utils";
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+}
+
+interface PartState {
+  date: string; // JJJJ-MM-TT
+  present: boolean;
+  signature: string | null;
+}
+
+const DEFAULT_LOCATION = "Güterstrasse 12, 5430 Wettingen";
+const emptyPart = (): PartState => ({ date: "", present: false, signature: null });
+const toCh = (iso: string): string => {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : "";
+};
+
+/**
+ * Einzel-Anwesenheitsliste: 1 Schüler, 3 Kursteile (M1–M3).
+ * Das PDF hat dieselben Felder wie die normale Teilnehmerliste (Kurs, Datum, Zeit,
+ * Ort, Fahrlehrer, Anzahl, Filter; Spalten Name, Telefon, Geb., FA-Nr., Zahlart,
+ * Status, Anw., Unterschrift; Unterschrift Fahrlehrer). Pflicht sind nur Name und
+ * die Kursdaten. Es wird nichts gespeichert und die normalen Teilnehmerlisten der
+ * Kurstermine werden weder ergänzt noch verändert.
+ */
+const StudentAttendanceDialog = ({ open, onClose }: Props) => {
+  const [name, setName] = useState("");
+  const [parts, setParts] = useState<PartState[]>([emptyPart(), emptyPart(), emptyPart()]);
+  const [signIdx, setSignIdx] = useState<number | null>(null);
+  const [showMore, setShowMore] = useState(false);
+  // Weitere Angaben (optional, wie in der Teilnehmerliste)
+  const [phone, setPhone] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [faNumber, setFaNumber] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [paid, setPaid] = useState(false);
+  const [time, setTime] = useState("");
+  const [location, setLocation] = useState(DEFAULT_LOCATION);
+  const [instructor, setInstructor] = useState("");
+  const [instructorNumber, setInstructorNumber] = useState("");
+  const [defaultSig, setDefaultSig] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    // Tabelle ist nicht in den generierten Typen -> bewusst untypisiert (wie AttendanceDialog)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabase as any)
+      .from("instructor_default_signature")
+      .select("signature_data")
+      .eq("id", "default")
+      .maybeSingle()
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .then(({ data }: any) => setDefaultSig(data?.signature_data ?? null));
+  }, [open]);
+
+  const setPart = (i: number, patch: Partial<PartState>) =>
+    setParts((prev) => prev.map((p, k) => (k === i ? { ...p, ...patch } : p)));
+
+  const reset = () => {
+    setName(""); setPhone(""); setBirthDate(""); setFaNumber(""); setPaymentMethod(""); setPaid(false);
+    setTime(""); setLocation(DEFAULT_LOCATION);
+    setParts([emptyPart(), emptyPart(), emptyPart()]);
+  };
+
+  const download = () => {
+    const dates = parts.map((p) => toCh(p.date));
+    const [first, ...rest] = name.trim().split(/\s+/);
+    const participants: Participant[] = parts.map((p, i) => ({
+      first_name: first || "",
+      last_name: rest.join(" "),
+      phone: phone.trim(),
+      birth_date: birthDate.trim(),
+      fa_number: faNumber.trim(),
+      payment_method: paymentMethod.trim(),
+      paid,
+      signature: p.signature,
+      present: p.present || !!p.signature,
+      note: `Teil ${i + 1}${dates[i] ? ` · ${dayNameFromDateStr(p.date) ? `${dayNameFromDateStr(p.date)}, ` : ""}${dates[i]}` : ""}`,
+    }));
+    const doc = generateParticipantList(
+      {
+        title: "EINZELLISTE / ANWESENHEIT (EINZELKURS)",
+        part: "1, 2 und 3 (Einzelkurs)",
+        day: "",
+        date: dates.filter(Boolean).join(" · "),
+        time: time.trim(),
+        location: location.trim(),
+        instructor: instructor.trim() || null,
+        instructor_number: instructorNumber.trim() || null,
+        count_label: "1 Teilnehmer (3 Kursteile)",
+        instructor_signature: defaultSig,
+      },
+      participants,
+      "all"
+    );
+    const nm = name.trim().replace(/[^\wäöüÄÖÜ-]+/g, "_") || "Schueler";
+    downloadPdf(doc, `Anwesenheit_MGK_${nm}.pdf`);
+    toast.success("PDF erstellt");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="font-heading">Einzel-Anwesenheitsliste (1 Schüler, 3 Kursteile)</DialogTitle>
+        </DialogHeader>
+
+        <div><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Vorname Nachname" /></div>
+
+        <div className="space-y-3 mt-2">
+          {parts.map((p, i) => (
+            <div key={i} className="border border-border p-3 space-y-2" style={{ borderRadius: "3px" }}>
+              <div className="grid grid-cols-[auto_1fr] gap-3 items-end">
+                <span className="font-heading font-bold text-sm pb-2">MGK Teil {i + 1}</span>
+                <div><Label>Datum des Kurses</Label><Input type="date" value={p.date} onChange={(e) => setPart(i, { date: e.target.value })} /></div>
+              </div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <Button type="button" variant="outline" size="sm" onClick={() => setSignIdx(i)} className="font-body">
+                  <PenLine className="w-4 h-4 mr-1" /> {p.signature ? "Unterschrift ändern" : "Schüler unterschreibt"}
+                </Button>
+                <label className="flex items-center gap-2 text-sm font-body">
+                  <Checkbox checked={p.present} onCheckedChange={(v) => setPart(i, { present: v === true })} /> anwesend
+                </label>
+                {p.signature && (
+                  <span className="flex items-center gap-2 text-xs text-muted-foreground font-body">
+                    <Check className="w-4 h-4 text-green-600" /> unterschrieben
+                    <img src={p.signature} alt="Unterschrift" className="h-8 border border-border bg-white" />
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <button type="button" onClick={() => setShowMore((v) => !v)} className="flex items-center gap-1 text-sm font-body text-primary">
+          <ChevronDown className={`w-4 h-4 transition-transform ${showMore ? "rotate-180" : ""}`} /> Weitere Angaben (optional)
+        </button>
+        {showMore && (
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div><Label>Telefon</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+            <div><Label>Geburtsdatum</Label><Input value={birthDate} onChange={(e) => setBirthDate(e.target.value)} placeholder="TT.MM.JJJJ" /></div>
+            <div><Label>FA-Nr.</Label><Input value={faNumber} onChange={(e) => setFaNumber(e.target.value)} /></div>
+            <div>
+              <Label>Zahlart</Label>
+              <Select value={paymentMethod || "none"} onValueChange={(v) => setPaymentMethod(v === "none" ? "" : v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">–</SelectItem>
+                  <SelectItem value="Bar">Bar</SelectItem>
+                  <SelectItem value="TWINT">TWINT</SelectItem>
+                  <SelectItem value="Karte">Karte</SelectItem>
+                  <SelectItem value="Überweisung">Überweisung</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-end pb-2">
+              <label className="flex items-center gap-2 text-sm font-body">
+                <Checkbox checked={paid} onCheckedChange={(v) => setPaid(v === true)} /> Bezahlt
+              </label>
+            </div>
+            <div><Label>Zeit</Label><Input value={time} onChange={(e) => setTime(e.target.value)} placeholder="08:00–12:00" /></div>
+            <div className="sm:col-span-2"><Label>Ort</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} /></div>
+            <div><Label>Fahrlehrer</Label><Input value={instructor} onChange={(e) => setInstructor(e.target.value)} /></div>
+            <div><Label>Fahrlehrer-Nr.</Label><Input value={instructorNumber} onChange={(e) => setInstructorNumber(e.target.value)} /></div>
+          </div>
+        )}
+
+        <p className="text-xs text-muted-foreground font-body">
+          Ohne Bildschirm-Unterschrift bleibt das Feld leer und wird auf dem Ausdruck von Hand unterschrieben.
+        </p>
+
+        <div className="flex justify-between gap-2 mt-2">
+          <Button type="button" variant="ghost" size="sm" onClick={reset} className="font-body">Zurücksetzen</Button>
+          <Button type="button" onClick={download} className="font-body">
+            <FileDown className="w-4 h-4 mr-1" /> PDF erstellen
+          </Button>
+        </div>
+
+        <Dialog open={signIdx !== null} onOpenChange={(v) => !v && setSignIdx(null)}>
+          <DialogContent className="max-w-xl">
+            <DialogHeader>
+              <DialogTitle className="font-heading">
+                Unterschrift – {name} · Teil {signIdx !== null ? signIdx + 1 : ""}
+              </DialogTitle>
+            </DialogHeader>
+            {signIdx !== null && (
+              <SignaturePad
+                initial={parts[signIdx].signature}
+                onSave={(data) => { setPart(signIdx, { signature: data }); setSignIdx(null); }}
+                onCancel={() => setSignIdx(null)}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default StudentAttendanceDialog;

@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, RefreshCw, Users, Copy, CalendarPlus, ChevronLeft, ChevronRight, ClipboardCheck, FileDown, ChevronDown, UserPlus, Download } from "lucide-react";
 import { generateParticipantList, downloadPdf, type Participant } from "@/lib/pdf-generator";
 import AttendanceDialog from "./AttendanceDialog";
+import StudentAttendanceDialog from "./StudentAttendanceDialog";
 import ManualParticipantDialog from "./ManualParticipantDialog";
 import AsaImportDialog from "./AsaImportDialog";
 import type { Tables } from "@/integrations/supabase/types";
@@ -72,6 +73,7 @@ const AdminCourseDates = () => {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [asaOpen, setAsaOpen] = useState(false);
   const [attendanceCourse, setAttendanceCourse] = useState<CourseDate | null>(null);
+  const [studentListOpen, setStudentListOpen] = useState(false);
   const [addParticipantCourse, setAddParticipantCourse] = useState<CourseDate | null>(null);
   const [calMonth, setCalMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [showPast, setShowPast] = useState(false);
@@ -327,6 +329,9 @@ const AdminCourseDates = () => {
           }} className="font-body">
             <RefreshCw className="w-4 h-4 mr-1" /> Duplikate bereinigen
           </Button>
+          <Button variant="outline" size="sm" onClick={() => setStudentListOpen(true)} className="font-body">
+            <ClipboardCheck className="w-4 h-4 mr-1" /> Einzelliste (1 Schüler)
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setBulkOpen(true)} className="font-body">
 
             <CalendarPlus className="w-4 h-4 mr-1" /> Mehrere anlegen
@@ -565,6 +570,7 @@ const AdminCourseDates = () => {
 
       <AsaImportDialog open={asaOpen} onClose={() => setAsaOpen(false)} onImported={fetchCourses} />
       <BulkCreateDialog open={bulkOpen} onClose={() => setBulkOpen(false)} onCreated={fetchCourses} />
+      <StudentAttendanceDialog open={studentListOpen} onClose={() => setStudentListOpen(false)} />
       <AttendanceDialog course={attendanceCourse} open={!!attendanceCourse} onClose={() => setAttendanceCourse(null)} />
       <ManualParticipantDialog
         course={addParticipantCourse}

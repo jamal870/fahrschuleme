@@ -491,13 +491,17 @@ export function generateReceipt(data: BookingData): jsPDF {
 // ═══════════════════════════════════════════════════════════════
 
 export interface ParticipantCourseInfo {
-  part: number;
+  part: number | string;
   date: string;
   day: string;
   time: string;
   location: string;
   instructor?: string | null;
   instructor_number?: string | null;
+  /** Überschreibt die Zeile "Anzahl" (z. B. bei Einzelliste mit 3 Kursteilen) */
+  count_label?: string | null;
+  /** Überschrift des PDFs (Standard: "TEILNEHMERLISTE / ANWESENHEIT") */
+  title?: string | null;
   /** Unterschrift des Fahrlehrers als PNG-Data-URL (optional) */
   instructor_signature?: string | null;
 }
@@ -515,6 +519,8 @@ export interface Participant {
   total_price?: number;
   signature?: string | null;
   present?: boolean;
+  /** Zusatzzeile unter dem Namen (z. B. "Teil 1 · 20.11.2026") */
+  note?: string;
 }
 
 export type ParticipantFilter = "all" | "paid" | "unpaid";
@@ -539,7 +545,7 @@ export function generateParticipantList(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   doc.setTextColor(...DARK);
-  doc.text("TEILNEHMERLISTE / ANWESENHEIT", 20, y + 4);
+  doc.text(course.title || "TEILNEHMERLISTE / ANWESENHEIT", 20, y + 4);
   y += 12;
 
   // Two-column header
@@ -548,12 +554,12 @@ export function generateParticipantList(
   let ly = y;
   let ry = y;
   ly = addKeyValue(doc, "Kurs:", `MGK Teil ${course.part}`, ly, leftX, leftX + 25);
-  ly = addKeyValue(doc, "Datum:", `${course.day}, ${course.date}`, ly, leftX, leftX + 25);
+  ly = addKeyValue(doc, "Datum:", [course.day, course.date].filter(Boolean).join(", "), ly, leftX, leftX + 25);
   ly = addKeyValue(doc, "Zeit:", course.time, ly, leftX, leftX + 25);
   ry = addKeyValue(doc, "Ort:", course.location, ry, rightX, rightX + 30);
   if (course.instructor) ry = addKeyValue(doc, "Fahrlehrer:", course.instructor, ry, rightX, rightX + 30);
   if (course.instructor_number) ry = addKeyValue(doc, "Fahrlehrer-Nr.:", course.instructor_number, ry, rightX, rightX + 30);
-  ry = addKeyValue(doc, "Anzahl:", `${filtered.length} von ${participants.length} Teilnehmer`, ry, rightX, rightX + 30);
+  ry = addKeyValue(doc, "Anzahl:", course.count_label || `${filtered.length} von ${participants.length} Teilnehmer`, ry, rightX, rightX + 30);
   ry = addKeyValue(doc, "Filter:", filterLabel, ry, rightX, rightX + 30);
   y = Math.max(ly, ry) + 4;
 
@@ -606,7 +612,7 @@ export function generateParticipantList(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
     const wrapped: Record<number, string[]> = {
-      1: wrap(`${p.first_name} ${p.last_name}`.trim(), cols[1].w),
+      1: [...wrap(`${p.first_name} ${p.last_name}`.trim(), cols[1].w), ...(p.note ? wrap(p.note, cols[1].w) : [])],
       2: wrap(p.phone || "–", cols[2].w),
       3: wrap(p.birth_date || "–", cols[3].w),
       4: wrap(p.fa_number || "–", cols[4].w),
