@@ -37,7 +37,7 @@ const Preise = () => {
       </header>
 
       <section className="bg-card py-10">
-        <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+        <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
           <h2 className="text-2xl font-heading font-bold text-foreground">So planst du die Kosten deiner Fahrausbildung</h2>
           <p>Die Preise auf dieser Seite helfen dir, Auto- und Motorrad-Fahrstunden sowie die angebotenen Kurse zu vergleichen. Einzelne Fahrstunden und Abonnements haben unterschiedliche Umfänge.</p>
           <p>Achte deshalb neben dem Betrag auch auf die jeweilige Leistungsbeschreibung und die Hinweise beim Angebot. So kannst du einschätzen, welche Variante zu deinem Lernstand und deiner Terminplanung passt.</p>
@@ -47,7 +47,7 @@ const Preise = () => {
       </section>
 
       <section className="bg-section-alt py-16">
-        <div className="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="bg-card border border-border p-6" style={{ borderRadius: "3px" }}>
             <h2 className="text-xl font-heading font-bold text-primary mb-4">Auto</h2>
             <PriceBlock items={content.pricing_auto} />
@@ -63,7 +63,7 @@ const Preise = () => {
         </div>
 
         {content.pricing_extras.length > 0 && (
-        <div className="max-w-5xl mx-auto px-6 mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="max-w-6xl mx-auto px-6 mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
           {content.pricing_extras.map((extra, i) => (
             <div key={i} className="bg-card border border-border p-6" style={{ borderRadius: "3px" }}>
               <h2 className="text-xl font-heading font-bold text-primary mb-3">{extra.title}</h2>

@@ -25,7 +25,7 @@ const Kontakt = () => {
       </header>
 
       <section className="bg-card py-10">
-        <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+        <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
           <h2 className="text-2xl font-heading font-bold text-foreground">Deine Anfrage an die Fahrschule</h2>
           <p>Du möchtest Fahrstunden vereinbaren, hast Fragen zum Motorrad-Grundkurs oder möchtest wissen, welches Angebot zu dir passt? Über die angegebenen Kontaktdaten erreichst du die Fahrschule me in Wettingen. Telefon, E-Mail und der WhatsApp-Kontakt auf der Website geben dir verschiedene Möglichkeiten, deine Anfrage zu stellen.</p>
           <p>Nenne uns am besten die gewünschte Ausbildung, deine bisherige Fahrerfahrung und mögliche Zeitfenster. Bei einer Frage zu einer bestehenden Kursbuchung helfen auch das Kursdatum und der betreffende Kursteil.</p>
@@ -34,7 +34,7 @@ const Kontakt = () => {
       </section>
 
       <section className="bg-section-alt py-16">
-        <div className="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           {[
             { icon: <Phone className="w-6 h-6 text-primary" />, label: "Telefon", value: c.phone, href: `tel:${c.phone}` },
             { icon: <Mail className="w-6 h-6 text-primary" />, label: "E-Mail", value: c.email, href: `mailto:${c.email}` },
@@ -57,7 +57,7 @@ const Kontakt = () => {
       </section>
 
       <section className="bg-card py-16">
-        <div className="max-w-5xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-6">
           <div className="border border-border overflow-hidden" style={{ borderRadius: "3px" }}>
             <iframe
               title="Standort"
