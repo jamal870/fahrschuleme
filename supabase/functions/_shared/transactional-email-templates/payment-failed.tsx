@@ -6,7 +6,7 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = "Drive me Fahrschule"
-const LOGO_URL = "https://drive-me.ch/logo-lme.png"
+const LOGO_URL = "https://fahrschule-me.ch/logo-fahrschule-me.png"
 const REBOOK_URL = "https://www.fahrschule-me.ch/grundkurs"
 
 interface PaymentFailedProps {
@@ -29,7 +29,7 @@ const Email = ({ firstName, courses = [], reason = 'abgebrochen', bookingId }: P
     <Body style={main}>
       <Container style={container}>
         <Section style={headerSection}>
-          <Img src={LOGO_URL} alt={SITE_NAME} width="180" style={logoStyle} />
+          <Img src={LOGO_URL} alt="Fahrschule me" width="120" style={logoStyle} />
         </Section>
         <Section style={accentBar} />
 

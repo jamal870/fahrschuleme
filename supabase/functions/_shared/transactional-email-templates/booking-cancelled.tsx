@@ -6,7 +6,7 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = "L me Fahrschule"
-const LOGO_URL = "https://dspspshgnointeqxgnrw.supabase.co/storage/v1/object/public/email-assets/logo-lme-light.png"
+const LOGO_URL = "https://fahrschule-me.ch/logo-fahrschule-me.png"
 
 interface BookingCancelledProps {
   firstName?: string
@@ -22,7 +22,7 @@ const Email = ({ firstName, courses = [], reason, bookingId }: BookingCancelledP
     <Body style={main}>
       <Container style={container}>
         <Section style={headerSection}>
-          <Img src={LOGO_URL} alt={SITE_NAME} width="180" style={logoStyle} />
+          <Img src={LOGO_URL} alt="Fahrschule me" width="120" style={logoStyle} />
         </Section>
         <Section style={orangeBar} />
 
@@ -74,7 +74,7 @@ export const template = {
 
 const main = { backgroundColor: '#ffffff', fontFamily: "'DM Sans', Arial, sans-serif" }
 const container = { padding: '32px 24px', maxWidth: '600px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '8px' }
-const headerSection = { backgroundColor: '#1a2344', padding: '24px 25px', borderRadius: '8px 8px 0 0', marginBottom: '4px', textAlign: 'center' as const }
+const headerSection = { backgroundColor: '#ffffff', padding: '16px 25px', borderRadius: '8px 8px 0 0', marginBottom: '4px', textAlign: 'center' as const }
 const logoStyle = { margin: '0 auto' }
 const orangeBar = { backgroundColor: '#e8501a', height: '4px', borderRadius: '2px', margin: '0 0 24px' }
 const h1 = { fontSize: '22px', fontWeight: '700' as const, color: '#1a1a1a', margin: '0 0 12px' }
