@@ -980,11 +980,10 @@ export default function ChatBot() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-6 right-6 z-50 rounded-full p-[2px] shadow-xl"
-            style={{ background: "linear-gradient(100deg, hsl(280 85% 60%), hsl(210 100% 60%), hsl(180 90% 55%))" }}
+            className="fixed bottom-6 right-6 z-50 rounded-full border border-primary shadow-soft"
             aria-label="ASK AI öffnen"
           >
-            <span className="flex items-center gap-2 rounded-full bg-[hsl(0_0%_10%)] px-6 py-3 font-heading font-bold text-base tracking-wide text-white">
+            <span className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-heading font-bold text-base tracking-wide text-primary-foreground">
               <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
                 <path d="M12 2c.6 3.6 2.4 6 6 7.2-3.6.8-5.4 2.6-6 5.8-.6-3.2-2.4-5-6-5.8 3.6-1.2 5.4-3.6 6-7.2Z" />
                 <path d="M18.5 14c.3 1.9 1.3 3.1 3.2 3.8-1.9.4-2.9 1.4-3.2 3.1-.3-1.7-1.3-2.7-3.2-3.1 1.9-.7 2.9-1.9 3.2-3.8Z" opacity=".85" />
@@ -1011,7 +1010,7 @@ export default function ChatBot() {
             }}
           >
             {/* Header */}
-            <div className="bg-card border-b border-border px-5 py-4 flex items-center justify-between shrink-0" style={{ borderLeft: "4px solid hsl(var(--primary))" }}>
+            <div className="bg-card border-b border-border px-5 py-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div>
                   <h3 className="font-heading font-bold text-sm text-foreground flex items-baseline gap-0.5">
