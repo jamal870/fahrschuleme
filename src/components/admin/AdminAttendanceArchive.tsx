@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FileDown, RefreshCw, Check } from "lucide-react";
+import { toast } from "sonner";
+import { downloadPdf } from "@/lib/pdf-generator";
+import { buildArchivePdf, isMissingTable, MIGRATION_ARCHIVE_HINT, type ArchiveRow } from "@/lib/attendance-archive";
+import {
+  buildIndividualListPdf, fetchDefaultSignature, individualListFileName, type IndividualList,
+} from "@/lib/individual-attendance";
+
+/** Ein Eintrag = ein Schüler an einem Kurstag */
+interface Entry {
+  key: string;
+  date: string | null; // JJJJ-MM-TT
+  kind: string;
+  name: string;
+  phone: string;
+  time: string;
+  location: string;
+  present: boolean;
+  signature: string | null;
+  pdf: () => void;
+}
+
+const toCh = (iso?: string | null) => {
+  const m = (iso ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : "–";
+};
+
+/**
+ * Archiv «Anwesenheitslisten»: alle Gruppenlisten (nach Abschluss/PDF-Export archiviert)
+ * und alle Einzellisten an einem Ort, nach Datum sortiert, durchsuchbar nach Schüler.
+ */
+const AdminAttendanceArchive = () => {
+  const [archive, setArchive] = useState<ArchiveRow[]>([]);
+  const [individual, setIndividual] = useState<IndividualList[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [onlyPresent, setOnlyPresent] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const miss: string[] = [];
+    // Tabellen sind nicht in den generierten Typen -> bewusst untypisiert
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = supabase as any;
+    const a = await db.from("attendance_archive").select("*").order("course_date", { ascending: false, nullsFirst: false });
+    if (a.error) { if (isMissingTable(a.error)) miss.push("attendance_archive"); else toast.error("Archiv konnte nicht geladen werden"); setArchive([]); }
+    else setArchive((a.data as ArchiveRow[]) ?? []);
+    const i = await db.from("individual_attendance_lists").select("*");
+    if (i.error) { if (isMissingTable(i.error)) miss.push("individual_attendance_lists"); setIndividual([]); }
+    else setIndividual((i.data as IndividualList[]) ?? []);
+    setMissing(miss);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const entries = useMemo<Entry[]>(() => {
+    const out: Entry[] = [];
+    archive.forEach((r) => {
+      (r.entries ?? []).forEach((e, idx) => out.push({
+        key: `a-${r.id}-${idx}`, date: r.course_date, kind: `MGK Teil ${r.part}`, name: e.name || `${e.first_name} ${e.last_name}`.trim(),
+        phone: e.phone, time: r.time, location: r.location, present: e.present, signature: e.signature,
+        pdf: () => downloadPdf(buildArchivePdf(r), `Anwesenheit_MGK${r.part}_${(r.date_label || "").replace(/\./g, "-")}.pdf`),
+      }));
+    });
+    individual.forEach((l) => {
+      (l.parts ?? []).forEach((p, idx) => out.push({
+        key: `i-${l.id}-${idx}`, date: p.date || null, kind: `Einzelkurs Teil ${idx + 1}`, name: l.name, phone: l.phone,
+        time: p.time, location: p.location, present: p.present || !!p.signature, signature: p.signature,
+        pdf: async () => {
+          const sig = await fetchDefaultSignature().catch(() => null);
+          downloadPdf(buildIndividualListPdf(l, sig), individualListFileName(l.name));
+        },
+      }));
+    });
+    return out;
+  }, [archive, individual]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return entries
+      .filter((e) => {
+        if (q && !(e.name.toLowerCase().includes(q) || (e.phone ?? "").toLowerCase().includes(q) || toCh(e.date).includes(q))) return false;
+        if (from && (!e.date || e.date < from)) return false;
+        if (to && (!e.date || e.date > to)) return false;
+        if (onlyPresent && !e.present) return false;
+        return true;
+      })
+      .sort((x, y) => (y.date ?? "").localeCompare(x.date ?? "") || x.name.localeCompare(y.name));
+  }, [entries, search, from, to, onlyPresent]);
+
+  const presentCount = filtered.filter((e) => e.present).length;
+
+  return (
+    <Card>
+      <CardContent className="p-0">
+        <div className="flex flex-wrap items-end gap-3 p-3 border-b">
+          <div className="grow min-w-[220px] max-w-sm">
+            <Label>Schüler suchen</Label>
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, Telefon oder Datum (TT.MM.JJJJ)" />
+          </div>
+          <div><Label>Von</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+          <div><Label>Bis</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+          <label className="flex items-center gap-2 text-sm font-body pb-2">
+            <input type="checkbox" checked={onlyPresent} onChange={(e) => setOnlyPresent(e.target.checked)} /> nur anwesend
+          </label>
+          <Button variant="outline" size="sm" onClick={load} disabled={loading} className="font-body mb-0.5">
+            <RefreshCw className="w-4 h-4 mr-1" /> Aktualisieren
+          </Button>
+        </div>
+        {missing.length > 0 && (
+          <p className="p-4 text-sm text-destructive font-body">
+            {missing.includes("attendance_archive") && MIGRATION_ARCHIVE_HINT}{" "}
+            {missing.includes("individual_attendance_lists") && "Die Tabelle «individual_attendance_lists» fehlt noch (Migration 20261126120000)."}
+          </p>
+        )}
+        <p className="px-4 py-2 text-xs text-muted-foreground font-body">
+          {filtered.length} Einträge · {presentCount} anwesend · nach Datum sortiert (neueste zuerst). Gruppenlisten erscheinen hier, sobald du im Kurstermin
+          «Abschliessen &amp; archivieren» klickst oder die Liste als PDF herunterlädst. Einzellisten erscheinen automatisch.
+        </p>
+        {loading ? <p className="p-6 text-muted-foreground text-center font-body">Laden...</p> : filtered.length === 0 ? (
+          <p className="p-6 text-muted-foreground text-center font-body">Keine Einträge gefunden.</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Datum</TableHead>
+                <TableHead>Kurs</TableHead>
+                <TableHead>Schüler</TableHead>
+                <TableHead>Zeit / Ort</TableHead>
+                <TableHead>Anwesend</TableHead>
+                <TableHead>Unterschrift</TableHead>
+                <TableHead className="text-right">PDF</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((e) => (
+                <TableRow key={e.key}>
+                  <TableCell className="font-body whitespace-nowrap">{toCh(e.date)}</TableCell>
+                  <TableCell className="font-body whitespace-nowrap">{e.kind}</TableCell>
+                  <TableCell className="font-body font-medium">{e.name || "–"}</TableCell>
+                  <TableCell className="font-body text-muted-foreground text-xs">{[e.time, e.location].filter(Boolean).join(" · ") || "–"}</TableCell>
+                  <TableCell>{e.present ? <Check className="w-4 h-4 text-green-600" aria-label="anwesend" /> : <span className="text-muted-foreground">–</span>}</TableCell>
+                  <TableCell>
+                    {e.signature
+                      ? <img src={e.signature} alt={`Unterschrift ${e.name}`} className="h-10 w-28 object-contain border border-border bg-white" />
+                      : <span className="text-muted-foreground text-xs">keine</span>}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" title="Liste als PDF" onClick={() => e.pdf()}><FileDown className="w-4 h-4" /></Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+export default AdminAttendanceArchive;

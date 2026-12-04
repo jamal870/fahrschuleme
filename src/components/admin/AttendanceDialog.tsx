@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { PenLine, FileDown, RefreshCw, Check, ChevronDown, ArrowRightLeft, Clock, BadgeCheck } from "lucide-react";
+import { PenLine, FileDown, RefreshCw, Check, ChevronDown, ArrowRightLeft, Clock, BadgeCheck, Archive } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { dayNameFromDateStr } from "@/lib/utils";
 import SignaturePad from "./SignaturePad";
@@ -16,6 +16,7 @@ import PaymentDialog from "./PaymentDialog";
 import { chf, paymentStatusLabel, type BookingPayment } from "@/lib/payments";
 import { generateParticipantList, downloadPdf, type Participant, type ParticipantFilter } from "@/lib/pdf-generator";
 import { Badge } from "@/components/ui/badge";
+import { archiveGroupList, isMissingTable, MIGRATION_ARCHIVE_HINT, type ArchiveEntry } from "@/lib/attendance-archive";
 import type { Tables } from "@/integrations/supabase/types";
 
 type CourseDate = Tables<"course_dates">;
@@ -253,6 +254,38 @@ const AttendanceDialog = ({ course, open, onClose }: Props) => {
     await load();
   };
 
+  /** Stand der Liste im Archiv «Anwesenheitslisten» speichern (ein Eintrag pro Kurstermin). */
+  const archiveList = async (silent = false) => {
+    if (!course) return;
+    const dm = pdfDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const listDate = dm ? `${dm[3]}.${dm[2]}.${dm[1]}` : course.date;
+    const entries: ArchiveEntry[] = rows.map((r) => ({
+      booking_id: r.booking_id,
+      name: `${r.first_name} ${r.last_name}`.trim(),
+      first_name: r.first_name, last_name: r.last_name, phone: r.phone, birth_date: r.birth_date,
+      fa_number: r.fa_number, payment_method: r.payment_method,
+      paid: r.payment_status === "paid", paid_amount: r.paid_amount, total_price: r.total_price,
+      present: r.present || !!r.signature_data,
+      signature: r.signature_data ?? null,
+    }));
+    const { error } = await archiveGroupList(
+      {
+        course_date_id: course.id, part: Number(course.part), date_label: listDate,
+        day: dayNameFromDateStr(listDate, course.day), time: pdfTime.trim() || course.time,
+        location: course.location, instructor: pdfInstructor.trim() || course.instructor || "",
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        instructor_number: (course as any).instructor_number || "",
+        instructor_signature: instrSig ?? defaultSig,
+      },
+      entries
+    );
+    if (error) {
+      if (!silent || isMissingTable(error)) toast.error(isMissingTable(error) ? MIGRATION_ARCHIVE_HINT : "Archivieren fehlgeschlagen");
+      return;
+    }
+    if (!silent) toast.success("In «Anwesenheitslisten» archiviert");
+  };
+
   const exportPdf = (filter: ParticipantFilter = "all") => {
     if (!course) return;
     const participants: (Participant & { signature?: string | null; present?: boolean })[] = rows.map((r) => ({
@@ -278,6 +311,7 @@ const AttendanceDialog = ({ course, open, onClose }: Props) => {
     );
     const suffix = filter === "paid" ? "_bezahlt" : filter === "unpaid" ? "_offen" : "";
     downloadPdf(pdf, `Anwesenheit_MGK${course.part}_${listDate.replace(/\./g, "-")}${suffix}.pdf`);
+    if (filter === "all") void archiveList(true);
   };
 
   return (
@@ -334,6 +368,10 @@ const AttendanceDialog = ({ course, open, onClose }: Props) => {
             </div>
             <Button variant="outline" size="sm" onClick={load} disabled={loading} className="font-body">
               <RefreshCw className="w-4 h-4 mr-1" /> Aktualisieren
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => archiveList(false)} disabled={rows.length === 0} className="font-body"
+              title="Stand dieser Liste im Archiv «Anwesenheitslisten» speichern">
+              <Archive className="w-4 h-4 mr-1" /> Abschliessen & archivieren
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
