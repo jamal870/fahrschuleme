@@ -47,30 +47,11 @@ const FahrstundenPromotions = () => {
   const fmt = (iso: string) => new Date(iso).toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit", year: "numeric" });
 
   return (
-    <section
-      className="relative overflow-hidden py-14 bg-primary text-primary-foreground"
-      style={{
-        boxShadow: "inset 0 0 100px -30px hsl(var(--primary-foreground) / 0.15), 0 0 60px -20px hsl(var(--primary) / 0.45)",
-      }}
-    >
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-10"
-        style={{
-          backgroundImage: "radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-      {/* Top glow line */}
-      <div
-        aria-hidden
-        className="absolute top-0 left-0 right-0 h-px"
-        style={{ background: "linear-gradient(90deg, transparent, hsl(var(--primary-foreground) / 0.8), transparent)" }}
-      />
+    <section className="relative overflow-hidden py-14 bg-primary text-primary-foreground">
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 bg-primary-foreground/20 px-3 py-1.5 mb-3 border border-primary-foreground/40 animate-pulse" style={{ borderRadius: "3px" }}>
+            <div className="inline-flex items-center gap-2 bg-primary-foreground/20 px-3 py-1.5 mb-3 border border-primary-foreground/40 rounded-md">
               <Sparkles className="w-3.5 h-3.5" />
               <span className="text-xs font-heading font-bold uppercase tracking-widest">Aktuelle Fahrstunden-Aktionen</span>
             </div>
@@ -79,8 +60,7 @@ const FahrstundenPromotions = () => {
           </div>
           <Link
             to="/angebote/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-foreground text-primary font-heading font-bold text-xs uppercase tracking-wide hover:opacity-90 shrink-0"
-            style={{ borderRadius: "3px" }}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-foreground text-primary font-heading font-bold text-xs uppercase tracking-wide hover:opacity-90 shrink-0 rounded-lg"
           >
             Alle Angebote <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -90,13 +70,9 @@ const FahrstundenPromotions = () => {
           {items.map((p) => (
             <article
               key={p.id}
-              className="group relative bg-background text-foreground p-6 md:p-8 flex flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1"
-              style={{ borderRadius: "3px", boxShadow: "0 20px 50px -20px rgba(0,0,0,0.3)" }}
+              className="group relative bg-background text-foreground border border-border rounded-xl shadow-soft p-6 md:p-8 flex flex-col overflow-hidden"
             >
-              <div
-                className="absolute top-0 left-0 right-0 h-1"
-                style={{ background: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.4))" }}
-              />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
               {p.badge && (
                 <div className="inline-flex items-center gap-1.5 self-start bg-primary text-primary-foreground text-[10px] font-heading font-bold uppercase tracking-widest px-3 py-1.5 mb-4" style={{ borderRadius: "3px" }}>
                   <Tag className="w-3 h-3" />

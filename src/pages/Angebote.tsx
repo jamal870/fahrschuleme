@@ -111,7 +111,7 @@ const Angebote = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {items.map((p, idx) => (
-                <article key={p.id} className="bg-card border border-border p-7 flex flex-col" style={{ borderRadius: "3px", boxShadow: "0 10px 30px -15px hsl(var(--primary) / 0.3)" }}>
+                <article key={p.id} className="bg-card border border-border rounded-xl shadow-soft p-7 flex flex-col">
                   {p.badge && (
                     <div className="inline-flex items-center gap-1.5 self-start bg-primary text-primary-foreground text-[10px] font-heading font-bold uppercase tracking-widest px-3 py-1.5 mb-4" style={{ borderRadius: "3px" }}>
                       <Tag className="w-3 h-3" />
