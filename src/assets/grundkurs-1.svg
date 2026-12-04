@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Fahrzeugbeherrschung</title>
+  <defs><clipPath id="gk1-clip"><rect width="512" height="512" rx="72"/></clipPath></defs>
+  <g clip-path="url(#gk1-clip)">
+    <rect width="512" height="512" fill="#eef4ff"/>
+    <circle cx="256" cy="250" r="214" fill="#e6f7fd"/>
+  </g>
+  <rect x="72" y="334" width="368" height="36" rx="18" fill="#dfe6ee"/>
+  <g transform="translate(164 296) scale(1.15)">
+  <g id="gk1-bike" stroke-linecap="round" stroke-linejoin="round">
+    <g id="gk1-wheel"><circle r="40" fill="#1a1f2b"/><circle r="26" fill="#ffffff"/><circle r="7" fill="#1d3bbd"/></g>
+    <use href="#gk1-wheel" x="160"/>
+    <path d="M0 0 L62 -8 M160 0 L136 -74" fill="none" stroke="#1d3bbd" stroke-width="8"/>
+    <path d="M22 -56 L64 -60 L126 -78 L130 -66 L110 -32 L106 4 L54 6 L48 -18 L30 -36 Z" fill="#1a1f2b" stroke="#1a1f2b" stroke-width="8"/>
+    <path d="M98 8 L46 24" fill="none" stroke="#1d3bbd" stroke-width="12"/>
+    <path d="M60 -66 Q70 -92 100 -90 L126 -84 L120 -66 L64 -62 Z" fill="#25c0f4" stroke="#25c0f4" stroke-width="6"/>
+    <path d="M12 -64 L62 -66" fill="none" stroke="#1a1f2b" stroke-width="14"/>
+    <path d="M12 -66 L0 -76" fill="none" stroke="#1d3bbd" stroke-width="8"/>
+    <path d="M136 -78 L124 -96 L110 -94" fill="none" stroke="#1a1f2b" stroke-width="8"/>
+    <circle cx="148" cy="-76" r="12" fill="#e6f7fd" stroke="#1d3bbd" stroke-width="6"/>
+    <path d="M34 -76 L82 -118" fill="none" stroke="#1d3bbd" stroke-width="22"/>
+    <path d="M82 -114 L112 -96" fill="none" stroke="#1d3bbd" stroke-width="10"/>
+    <path d="M36 -72 L84 -50 L72 -8" fill="none" stroke="#1d3bbd" stroke-width="14"/>
+    <circle cx="96" cy="-138" r="17" fill="#25c0f4"/>
+    <ellipse cx="106" cy="-136" rx="7" ry="5" fill="#ffffff"/>
+  </g>
+  </g>
+  <path d="M256 416 C292 388 366 388 366 416 C366 444 292 444 256 416 C220 388 146 388 146 416 C146 444 220 444 256 416 Z" stroke="#25c0f4" stroke-width="8" stroke-dasharray="20 16"/>
+  <path d="M190 100 Q256 66 322 100 M190 100 V82 M190 100 L208 102 M322 100 V82 M322 100 L304 102" stroke="#25c0f4" stroke-width="8"/>
+</svg>
