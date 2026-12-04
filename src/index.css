@@ -61,6 +61,14 @@
     --shadow-soft: 0 6px 20px -8px hsl(200 30% 20% / 0.18);
     --shadow-elegant: 0 18px 45px -20px hsl(195 90% 35% / 0.35);
     --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.18), 0 12px 32px -12px hsl(var(--primary) / 0.45);
+    --shadow-glow-hover: 0 0 0 1px hsl(var(--primary) / 0.3), 0 16px 36px -12px hsl(var(--primary) / 0.6);
+    --btn-gradient: linear-gradient(180deg, hsl(var(--primary) / 1), #0cb1e9);
+    --btn-inset: inset 0 1px #ffffff59;
+    --btn-inset-hover: inset 0 1px #ffffff66;
+    --lift-card: -2px;
+    --lift-card-glow: -3px;
+    --lift-btn: -1px;
+    --radius-inline: 3px;
   }
 
 
@@ -117,6 +125,149 @@
     --shadow-soft: 0 6px 20px -8px hsl(0 0% 0% / 0.5);
     --shadow-elegant: 0 18px 45px -20px hsl(195 90% 45% / 0.4);
     --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.25), 0 12px 32px -12px hsl(var(--primary) / 0.55);
+    --shadow-glow-hover: 0 0 0 1px hsl(var(--primary) / 0.3), 0 16px 36px -12px hsl(var(--primary) / 0.6);
+    --btn-gradient: linear-gradient(180deg, hsl(var(--primary) / 1), #0cb1e9);
+    --btn-inset: inset 0 1px #ffffff59;
+    --btn-inset-hover: inset 0 1px #ffffff66;
+    --lift-card: -2px;
+    --lift-card-glow: -3px;
+    --lift-btn: -1px;
+    --radius-inline: 3px;
+  }
+
+  /* Admin-Bereich: eingefrorene Design-Tokens (Stand vor dem neuen öffentlichen Look).
+     body:has(.admin-scope) deckt auch Portale (Dialoge, Menüs, Toasts) ausserhalb des Wurzel-Elements ab.
+     Änderungen an :root/.dark wirken sich hier bewusst NICHT aus. */
+  .admin-scope,
+  body:has(.admin-scope) {
+    --background: 40 14% 98%;
+    --foreground: 0 0% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+
+    --primary: 195 90% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 35 20% 95%;
+    --secondary-foreground: 195 90% 50%;
+
+    --muted: 40 10% 95%;
+    --muted-foreground: 0 0% 33%;
+
+    --accent: 195 90% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --border: 35 15% 92%;
+    --input: 35 15% 92%;
+    --ring: 195 90% 55%;
+
+    --radius: 0.25rem;
+
+    --chat-user: 195 90% 55%;
+    --chat-user-foreground: 0 0% 100%;
+    --chat-bot: 0 0% 100%;
+    --chat-bot-foreground: 0 0% 10%;
+    --chat-accent: 195 90% 55%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 195 90% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 35 20% 95%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 35 15% 92%;
+    --sidebar-ring: 195 90% 55%;
+
+    --section-alt: 40 14% 97%;
+
+    /* Glanz / Depth Tokens */
+    --gradient-primary: linear-gradient(135deg, hsl(195 90% 55%), hsl(175 85% 45%));
+    --gradient-sheen: linear-gradient(120deg, transparent 20%, hsl(0 0% 100% / 0.55) 50%, transparent 80%);
+    --shadow-soft: 0 6px 20px -8px hsl(200 30% 20% / 0.18);
+    --shadow-elegant: 0 18px 45px -20px hsl(195 90% 35% / 0.35);
+    --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.18), 0 12px 32px -12px hsl(var(--primary) / 0.45);
+    --shadow-glow-hover: 0 0 0 1px hsl(var(--primary) / 0.3), 0 16px 36px -12px hsl(var(--primary) / 0.6);
+    --btn-gradient: linear-gradient(180deg, hsl(var(--primary) / 1), #0cb1e9);
+    --btn-inset: inset 0 1px #ffffff59;
+    --btn-inset-hover: inset 0 1px #ffffff66;
+    --lift-card: -2px;
+    --lift-card-glow: -3px;
+    --lift-btn: -1px;
+    --radius-inline: 3px;
+  }
+
+  .dark .admin-scope,
+  .dark body:has(.admin-scope) {
+    --background: 0 0% 8%;
+    --foreground: 40 10% 93%;
+
+    --card: 0 0% 12%;
+    --card-foreground: 40 10% 93%;
+
+    --popover: 0 0% 12%;
+    --popover-foreground: 40 10% 93%;
+
+    --primary: 195 90% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 18%;
+    --secondary-foreground: 18 60% 70%;
+
+    --muted: 0 0% 18%;
+    --muted-foreground: 0 0% 55%;
+
+    --accent: 195 90% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 195 90% 55%;
+
+    --chat-user: 195 90% 55%;
+    --chat-user-foreground: 0 0% 100%;
+    --chat-bot: 0 0% 16%;
+    --chat-bot-foreground: 40 10% 93%;
+
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 40 10% 95%;
+    --sidebar-primary: 195 90% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 16%;
+    --sidebar-accent-foreground: 40 10% 95%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 195 90% 55%;
+
+    --section-alt: 0 0% 10%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(195 90% 55%), hsl(175 85% 45%));
+    --gradient-sheen: linear-gradient(120deg, transparent 20%, hsl(0 0% 100% / 0.28) 50%, transparent 80%);
+    --shadow-soft: 0 6px 20px -8px hsl(0 0% 0% / 0.5);
+    --shadow-elegant: 0 18px 45px -20px hsl(195 90% 45% / 0.4);
+    --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.25), 0 12px 32px -12px hsl(var(--primary) / 0.55);
+    --shadow-glow-hover: 0 0 0 1px hsl(var(--primary) / 0.3), 0 16px 36px -12px hsl(var(--primary) / 0.6);
+    --btn-gradient: linear-gradient(180deg, hsl(var(--primary) / 1), #0cb1e9);
+    --btn-inset: inset 0 1px #ffffff59;
+    --btn-inset-hover: inset 0 1px #ffffff66;
+    --lift-card: -2px;
+    --lift-card-glow: -3px;
+    --lift-btn: -1px;
+    --radius-inline: 3px;
   }
 }
 
@@ -159,7 +310,7 @@
   }
   .card-glow:hover {
     box-shadow: var(--shadow-elegant);
-    transform: translateY(-3px);
+    transform: translateY(var(--lift-card-glow));
   }
 }
 
@@ -171,8 +322,8 @@
   }
   a.bg-primary:hover,
   button.bg-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.3), 0 16px 36px -12px hsl(var(--primary) / 0.6);
+    transform: translateY(var(--lift-btn));
+    box-shadow: var(--shadow-glow-hover);
   }
 
   .sheen {
@@ -206,19 +357,19 @@
   }
   a.bg-card.border:hover {
     box-shadow: var(--shadow-elegant);
-    transform: translateY(-2px);
+    transform: translateY(var(--lift-card));
     border-color: hsl(var(--primary) / 0.5);
   }
 
   /* Primary-Knöpfe: leichter Verlauf und heller Innenrand für Tiefe */
   a.bg-primary,
   button.bg-primary {
-    background-image: linear-gradient(180deg, hsl(var(--primary) / 1) 0%, hsl(195 90% 48% / 1) 100%);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.35), var(--shadow-glow);
+    background-image: var(--btn-gradient);
+    box-shadow: var(--btn-inset), var(--shadow-glow);
   }
   a.bg-primary:hover,
   button.bg-primary:hover {
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.4), 0 0 0 1px hsl(var(--primary) / 0.3), 0 16px 36px -12px hsl(var(--primary) / 0.6);
+    box-shadow: var(--btn-inset-hover), var(--shadow-glow-hover);
   }
 
   /* Farbige Flächen (Banner, Leisten): Verlauf statt Flachfarbe */
@@ -248,3 +399,10 @@
   }
 }
 
+
+/* Inline-Radien (style="border-radius: 3px") folgen dem Token --radius-inline:
+   im Admin 3px (fix), öffentlich weicher. */
+[style*="border-radius: 3px"],
+[style*="border-radius:3px"] {
+  border-radius: var(--radius-inline, 3px) !important;
+}
