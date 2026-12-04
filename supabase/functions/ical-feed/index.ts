@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     const dtStart = fmtLocal(dp.y, dp.m, dp.d, t.sh, t.sm);
     const dtEnd = fmtLocal(dp.y, dp.m, dp.d, t.eh, t.em);
     const summary = `MGK Teil ${c.part}${c.instructor ? ` (${c.instructor})` : ""}`;
-    const description = `Motorrad-Grundkurs Teil ${c.part}\\nFahrlehrer: ${c.instructor || "–"}\\nPlätze frei: ${c.spots_available}\\nPreis: CHF ${c.price}`;
+    const description = `Motorrad-Grundkurs Teil ${esc(String(c.part))}\\nFahrlehrer: ${esc(c.instructor || "–")}\\nPlätze frei: ${esc(String(c.spots_available))}\\nPreis: CHF ${esc(String(c.price))}`;
     events.push(
       [
         "BEGIN:VEVENT",

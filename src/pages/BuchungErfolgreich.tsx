@@ -18,9 +18,13 @@ export default function BuchungErfolgreich() {
 
     let attempts = 0;
     const maxAttempts = 30;
+    // Abbruch beim Verlassen der Seite bzw. Wechsel der Buchung (kein Weiterpollen im Hintergrund)
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const poll = async () => {
       const { data } = await supabase.rpc("get_booking_status", { booking_uuid: bookingId });
+      if (cancelled) return;
 
       if (data && data.length > 0) {
         setFirstName(data[0].first_name || "");
@@ -37,10 +41,14 @@ export default function BuchungErfolgreich() {
         return;
       }
 
-      setTimeout(poll, 2000);
+      timer = setTimeout(poll, 2000);
     };
 
     poll();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [bookingId]);
 
   return (

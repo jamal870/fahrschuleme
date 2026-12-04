@@ -62,9 +62,12 @@ Deno.serve(async (req) => {
     const shouldRestore = booking.status === "confirmed" || booking.status === "pending_payment";
 
     if (mode === "cancel") {
-      const { error: updErr } = await admin
-        .from("bookings").update({ status: "cancelled" }).eq("id", bookingId);
+      // Atomar: nur stornieren, wenn die Buchung nicht schon storniert ist. Verhindert,
+      // dass bei Doppelklick/parallelem Aufruf die Plätze doppelt freigegeben werden.
+      const { data: updated, error: updErr } = await admin
+        .from("bookings").update({ status: "cancelled" }).eq("id", bookingId).neq("status", "cancelled").select("id");
       if (updErr) throw updErr;
+      if (!updated || updated.length === 0) return j({ error: "Buchung ist bereits storniert" }, 400);
     } else {
       // delete booking_items first (in case no cascade), then booking
       await admin.from("course_signatures").delete().eq("booking_id", bookingId);
