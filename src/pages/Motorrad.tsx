@@ -5,9 +5,9 @@ import ChatBot from "@/components/ChatBot";
 import Seo from "@/components/Seo";
 import { tenantConfig } from "@/config/tenant";
 import { Link } from "react-router-dom";
-import grundkurs1 from "@/assets/grundkurs-1.png";
-import grundkurs2 from "@/assets/grundkurs-2.png";
-import grundkurs3 from "@/assets/grundkurs-3.png";
+import grundkurs1 from "@/assets/grundkurs-1.svg";
+import grundkurs2 from "@/assets/grundkurs-2.svg";
+import grundkurs3 from "@/assets/grundkurs-3.svg";
 
 const images = [grundkurs1, grundkurs2, grundkurs3];
 

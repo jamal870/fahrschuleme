@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Strassenverkehr</title>
+  <defs><clipPath id="gk3-clip"><rect width="512" height="512" rx="72"/></clipPath></defs>
+  <g clip-path="url(#gk3-clip)">
+    <rect width="512" height="512" fill="#eef4ff"/>
+    <circle cx="256" cy="250" r="214" fill="#e6f7fd"/>
+  </g>
+  <path d="M72 316 V176 H116 V148 H164 V316 Z M172 316 V200 H204 V178 H236 V316 Z" fill="#dfe6ee" stroke="#dfe6ee" stroke-width="8"/>
+  <path d="M90 198 H98 M130 176 H138 M90 236 H98 M130 220 H138 M186 220 H194 M214 220 H222" stroke="#ffffff" stroke-width="8"/>
+  <path d="M396 150 V300" stroke="#1a1f2b" stroke-width="8"/><path d="M396 100 L430 156 H362 Z" fill="#1d3bbd" stroke="#1d3bbd" stroke-width="8"/><path d="M396 126 L412 150 H380 Z" fill="#ffffff" stroke="#ffffff" stroke-width="3"/>
+  <rect x="64" y="316" width="384" height="100" rx="28" fill="#dfe6ee"/>
+  <path d="M356 326 V382 M382 326 V382 M408 326 V382" stroke="#ffffff" stroke-width="12" stroke-linecap="butt"/>
+  <path d="M88 398 H424" stroke="#ffffff" stroke-width="8" stroke-dasharray="28 20"/>
+  <g transform="translate(120 328) scale(1.0)">
+  <g id="gk3-bike" stroke-linecap="round" stroke-linejoin="round">
+    <g id="gk3-wheel"><circle r="40" fill="#1a1f2b"/><circle r="26" fill="#ffffff"/><circle r="7" fill="#1d3bbd"/></g>
+    <use href="#gk3-wheel" x="160"/>
+    <path d="M0 0 L62 -8 M160 0 L136 -74" fill="none" stroke="#1d3bbd" stroke-width="8"/>
+    <path d="M22 -56 L64 -60 L126 -78 L130 -66 L110 -32 L106 4 L54 6 L48 -18 L30 -36 Z" fill="#1a1f2b" stroke="#1a1f2b" stroke-width="8"/>
+    <path d="M98 8 L46 24" fill="none" stroke="#1d3bbd" stroke-width="12"/>
+    <path d="M60 -66 Q70 -92 100 -90 L126 -84 L120 -66 L64 -62 Z" fill="#25c0f4" stroke="#25c0f4" stroke-width="6"/>
+    <path d="M12 -64 L62 -66" fill="none" stroke="#1a1f2b" stroke-width="14"/>
+    <path d="M12 -66 L0 -76" fill="none" stroke="#1d3bbd" stroke-width="8"/>
+    <path d="M136 -78 L124 -96 L110 -94" fill="none" stroke="#1a1f2b" stroke-width="8"/>
+    <circle cx="148" cy="-76" r="12" fill="#e6f7fd" stroke="#1d3bbd" stroke-width="6"/>
+    <path d="M34 -76 L82 -118" fill="none" stroke="#1d3bbd" stroke-width="22"/>
+    <path d="M82 -114 L112 -96" fill="none" stroke="#1d3bbd" stroke-width="10"/>
+    <path d="M36 -72 L84 -50 L72 -8" fill="none" stroke="#1d3bbd" stroke-width="14"/>
+    <circle cx="96" cy="-138" r="17" fill="#25c0f4"/>
+    <ellipse cx="106" cy="-136" rx="7" ry="5" fill="#ffffff"/>
+  </g>
+  </g>
+</svg>

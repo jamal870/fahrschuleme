@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Bremsen und Ausweichen</title>
+  <defs><clipPath id="gk2-clip"><rect width="512" height="512" rx="72"/></clipPath></defs>
+  <g clip-path="url(#gk2-clip)">
+    <rect width="512" height="512" fill="#eef4ff"/>
+    <circle cx="256" cy="250" r="214" fill="#e6f7fd"/>
+  </g>
+  <rect x="64" y="284" width="384" height="36" rx="18" fill="#dfe6ee"/>
+  <path d="M88 296 H132 M88 306 H132" stroke="#1a1f2b" stroke-width="8" opacity=".35"/>
+  <g transform="translate(176 252) scale(1.0)">
+  <g id="gk2-bike" stroke-linecap="round" stroke-linejoin="round">
+    <g id="gk2-wheel"><circle r="40" fill="#1a1f2b"/><circle r="26" fill="#ffffff"/><circle r="7" fill="#1d3bbd"/></g>
+    <use href="#gk2-wheel" x="160"/>
+    <path d="M0 0 L62 -8 M160 0 L136 -74" fill="none" stroke="#1d3bbd" stroke-width="8"/>
+    <path d="M22 -56 L64 -60 L126 -78 L130 -66 L110 -32 L106 4 L54 6 L48 -18 L30 -36 Z" fill="#1a1f2b" stroke="#1a1f2b" stroke-width="8"/>
+    <path d="M98 8 L46 24" fill="none" stroke="#1d3bbd" stroke-width="12"/>
+    <path d="M60 -66 Q70 -92 100 -90 L126 -84 L120 -66 L64 -62 Z" fill="#25c0f4" stroke="#25c0f4" stroke-width="6"/>
+    <path d="M12 -64 L62 -66" fill="none" stroke="#1a1f2b" stroke-width="14"/>
+    <path d="M12 -66 L0 -76" fill="none" stroke="#1d3bbd" stroke-width="8"/>
+    <path d="M136 -78 L124 -96 L110 -94" fill="none" stroke="#1a1f2b" stroke-width="8"/>
+    <circle cx="148" cy="-76" r="12" fill="#e6f7fd" stroke="#1d3bbd" stroke-width="6"/>
+    <path d="M34 -76 L82 -118" fill="none" stroke="#1d3bbd" stroke-width="22"/>
+    <path d="M82 -114 L112 -96" fill="none" stroke="#1d3bbd" stroke-width="10"/>
+    <path d="M36 -72 L84 -50 L72 -8" fill="none" stroke="#1d3bbd" stroke-width="14"/>
+    <circle cx="96" cy="-138" r="17" fill="#25c0f4"/>
+    <ellipse cx="106" cy="-136" rx="7" ry="5" fill="#ffffff"/>
+  </g>
+  </g>
+  <g transform="translate(110 400) scale(1.25)"><path d="M-14 0 L-6 -34 Q0 -40 6 -34 L14 0 Z" fill="#1d3bbd"/><path d="M-9 -16 H9" stroke="#ffffff" stroke-width="6"/><rect x="-18" y="-4" width="36" height="8" rx="4" fill="#1a1f2b" stroke="none"/></g>
+  <g transform="translate(190 412) scale(1.25)"><path d="M-14 0 L-6 -34 Q0 -40 6 -34 L14 0 Z" fill="#25c0f4"/><path d="M-9 -16 H9" stroke="#ffffff" stroke-width="6"/><rect x="-18" y="-4" width="36" height="8" rx="4" fill="#1a1f2b" stroke="none"/></g>
+  <g transform="translate(270 400) scale(1.25)"><path d="M-14 0 L-6 -34 Q0 -40 6 -34 L14 0 Z" fill="#1d3bbd"/><path d="M-9 -16 H9" stroke="#ffffff" stroke-width="6"/><rect x="-18" y="-4" width="36" height="8" rx="4" fill="#1a1f2b" stroke="none"/></g>
+  <g transform="translate(350 412) scale(1.25)"><path d="M-14 0 L-6 -34 Q0 -40 6 -34 L14 0 Z" fill="#25c0f4"/><path d="M-9 -16 H9" stroke="#ffffff" stroke-width="6"/><rect x="-18" y="-4" width="36" height="8" rx="4" fill="#1a1f2b" stroke="none"/></g>
+  <path d="M72 440 C130 440 150 356 190 356 S250 440 270 440 S330 356 350 356 S410 440 440 440 M418 422 L440 440 L418 458" stroke="#25c0f4" stroke-width="8"/>
+</svg>
