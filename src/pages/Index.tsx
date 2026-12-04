@@ -200,7 +200,7 @@ const Index = () => {
               controls
               playsInline
               preload="none"
-              poster="/video-poster.jpg"
+              poster="/video-poster.jpg?v=2"
               className="w-full h-auto block bg-black"
             />
           </div>
