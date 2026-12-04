@@ -35,7 +35,8 @@ const toCh = (iso: string): string => {
  * Das PDF hat dieselben Felder wie die normale Teilnehmerliste (Kurs, Datum, Zeit,
  * Ort, Fahrlehrer, Anzahl, Filter; Spalten Name, Telefon, Geb., FA-Nr., Zahlart,
  * Status, Anw., Unterschrift; Unterschrift Fahrlehrer). Pflicht sind nur Name und
- * die Kursdaten. Es wird nichts gespeichert.
+ * die Kursdaten. Es wird nichts gespeichert und die normalen Teilnehmerlisten der
+ * Kurstermine werden weder ergänzt noch verändert.
  */
 const StudentAttendanceDialog = ({ open, onClose }: Props) => {
   const [name, setName] = useState("");
@@ -93,7 +94,8 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
     }));
     const doc = generateParticipantList(
       {
-        part: "1, 2 und 3",
+        title: "EINZELLISTE / ANWESENHEIT (EINZELKURS)",
+        part: "1, 2 und 3 (Einzelkurs)",
         day: "",
         date: dates.filter(Boolean).join(" · "),
         time: time.trim(),

@@ -500,6 +500,8 @@ export interface ParticipantCourseInfo {
   instructor_number?: string | null;
   /** Überschreibt die Zeile "Anzahl" (z. B. bei Einzelliste mit 3 Kursteilen) */
   count_label?: string | null;
+  /** Überschrift des PDFs (Standard: "TEILNEHMERLISTE / ANWESENHEIT") */
+  title?: string | null;
   /** Unterschrift des Fahrlehrers als PNG-Data-URL (optional) */
   instructor_signature?: string | null;
 }
@@ -543,7 +545,7 @@ export function generateParticipantList(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   doc.setTextColor(...DARK);
-  doc.text("TEILNEHMERLISTE / ANWESENHEIT", 20, y + 4);
+  doc.text(course.title || "TEILNEHMERLISTE / ANWESENHEIT", 20, y + 4);
   y += 12;
 
   // Two-column header
