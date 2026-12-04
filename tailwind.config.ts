@@ -91,8 +91,8 @@ export default {
           to: { height: "0" },
         },
         "pulse-orange": {
-          "0%, 100%": { boxShadow: "0 0 0 0 hsl(18 80% 50% / 0.5)" },
-          "50%": { boxShadow: "0 0 0 12px hsl(18 80% 50% / 0)" },
+          "0%, 100%": { boxShadow: "0 0 0 0 hsl(var(--primary) / 0.5)" },
+          "50%": { boxShadow: "0 0 0 12px hsl(var(--primary) / 0)" },
         },
       },
       animation: {

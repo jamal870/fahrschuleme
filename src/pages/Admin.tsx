@@ -123,11 +123,11 @@ const Admin = () => {
     toast.success("Abgemeldet");
   };
 
-  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground font-body">Laden...</div>;
+  if (loading) return <div className="admin-scope min-h-screen bg-background flex items-center justify-center text-muted-foreground font-body">Laden...</div>;
 
   if (accessError) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <div className="admin-scope min-h-screen bg-background flex items-center justify-center px-6">
         <div className="max-w-md w-full bg-card border-2 border-destructive p-8 text-center space-y-4" style={{ borderRadius: "3px" }}>
           <h1 className="font-heading font-bold text-2xl text-destructive">Zugriff verweigert</h1>
           <p className="font-body text-foreground">{accessError}</p>
@@ -188,7 +188,7 @@ const Admin = () => {
   );
 
   return (
-    <div className="min-h-screen bg-section-alt md:flex">
+    <div className="admin-scope min-h-screen bg-section-alt md:flex">
       {/* Seitenleiste (ab Tablet) */}
       <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col md:sticky md:top-0 md:h-screen bg-card border-r border-border">
         <div className="flex items-center gap-2 px-4 py-4">
