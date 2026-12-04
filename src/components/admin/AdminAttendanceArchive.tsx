@@ -5,8 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { FileDown, RefreshCw, Check } from "lucide-react";
+import { FileDown, RefreshCw, Check, Archive } from "lucide-react";
 import { toast } from "sonner";
+import { backfillExpiredCourses, type BackfillResult } from "@/lib/attendance-backfill";
 import { downloadPdf } from "@/lib/pdf-generator";
 import { buildArchivePdf, isMissingTable, MIGRATION_ARCHIVE_HINT, type ArchiveRow } from "@/lib/attendance-archive";
 import {
@@ -45,6 +46,9 @@ const AdminAttendanceArchive = () => {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [onlyPresent, setOnlyPresent] = useState(false);
+  const [backfilling, setBackfilling] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [summary, setSummary] = useState<BackfillResult | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -63,6 +67,25 @@ const AdminAttendanceArchive = () => {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const runBackfill = async () => {
+    setBackfilling(true);
+    setSummary(null);
+    setProgress({ done: 0, total: 0 });
+    try {
+      const res = await backfillExpiredCourses((done, total) => setProgress({ done, total }));
+      setSummary(res);
+      const text = `${res.archiviert} archiviert, ${res.schonVorhanden} schon vorhanden, ${res.ohneTeilnehmer} ohne Teilnehmer`;
+      if (res.fehler.length > 0) toast.error(`${text}, ${res.fehler.length} Fehler`);
+      else toast.success(text);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Nachträgliches Archivieren fehlgeschlagen");
+    } finally {
+      setBackfilling(false);
+      setProgress(null);
+      await load();
+    }
+  };
 
   const entries = useMemo<Entry[]>(() => {
     const out: Entry[] = [];
@@ -117,7 +140,25 @@ const AdminAttendanceArchive = () => {
           <Button variant="outline" size="sm" onClick={load} disabled={loading} className="font-body mb-0.5">
             <RefreshCw className="w-4 h-4 mr-1" /> Aktualisieren
           </Button>
+          <Button variant="outline" size="sm" onClick={runBackfill} disabled={backfilling || loading} className="font-body mb-0.5"
+            title="Archiviert alle abgelaufenen Kurstermine, die noch nicht im Archiv sind. Vorhandene Einträge werden nicht überschrieben.">
+            <Archive className="w-4 h-4 mr-1" />
+            {backfilling ? `Archiviere… ${progress?.done ?? 0} / ${progress?.total ?? 0}` : "Abgelaufene Kurse archivieren"}
+          </Button>
         </div>
+        {summary && (
+          <div className="px-4 py-2 text-xs font-body border-b">
+            <p>
+              Nachträglich archiviert: {summary.archiviert} · schon vorhanden: {summary.schonVorhanden} · ohne Teilnehmer: {summary.ohneTeilnehmer}
+              {summary.ungueltigesDatum > 0 && ` · ungültiges Datum: ${summary.ungueltigesDatum}`} · Fehler: {summary.fehler.length}
+            </p>
+            {summary.fehler.length > 0 && (
+              <ul className="list-disc pl-5 text-destructive">
+                {summary.fehler.map((f, i) => <li key={i}>Teil {f.teil}, {f.datum}: {f.meldung}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
         {missing.length > 0 && (
           <p className="p-4 text-sm text-destructive font-body">
             {missing.includes("attendance_archive") && MIGRATION_ARCHIVE_HINT}{" "}
