@@ -18,7 +18,7 @@ const BrandLogo = ({ className = "", imgClassName = "h-10 w-auto", src, alt }: B
   const { logoText } = tenantConfig.brand;
 
   if (url) {
-    return <img src={url} alt={name} width={817} height={172} decoding="async" className={`${imgClassName} ${className}`.trim()} />;
+    return <img src={url} alt={name} width={1104} height={355} decoding="async" className={`${imgClassName} ${className}`.trim()} />;
   }
 
   return (
