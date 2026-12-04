@@ -19,12 +19,14 @@ interface Props {
 
 interface PartState {
   date: string; // JJJJ-MM-TT
+  time: string;
+  location: string;
   present: boolean;
   signature: string | null;
 }
 
 const DEFAULT_LOCATION = "Güterstrasse 12, 5430 Wettingen";
-const emptyPart = (): PartState => ({ date: "", present: false, signature: null });
+const emptyPart = (): PartState => ({ date: "", time: "", location: DEFAULT_LOCATION, present: false, signature: null });
 const toCh = (iso: string): string => {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m ? `${m[3]}.${m[2]}.${m[1]}` : "";
@@ -49,8 +51,7 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
   const [faNumber, setFaNumber] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const [paid, setPaid] = useState(false);
-  const [time, setTime] = useState("");
-  const [location, setLocation] = useState(DEFAULT_LOCATION);
+  const [address, setAddress] = useState("");
   const [instructor, setInstructor] = useState("");
   const [instructorNumber, setInstructorNumber] = useState("");
   const [defaultSig, setDefaultSig] = useState<string | null>(null);
@@ -72,8 +73,7 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
     setParts((prev) => prev.map((p, k) => (k === i ? { ...p, ...patch } : p)));
 
   const reset = () => {
-    setName(""); setPhone(""); setBirthDate(""); setFaNumber(""); setPaymentMethod(""); setPaid(false);
-    setTime(""); setLocation(DEFAULT_LOCATION);
+    setName(""); setPhone(""); setBirthDate(""); setFaNumber(""); setPaymentMethod(""); setPaid(false); setAddress("");
     setParts([emptyPart(), emptyPart(), emptyPart()]);
   };
 
@@ -90,16 +90,21 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
       paid,
       signature: p.signature,
       present: p.present || !!p.signature,
-      note: `Teil ${i + 1}${dates[i] ? ` · ${dayNameFromDateStr(p.date) ? `${dayNameFromDateStr(p.date)}, ` : ""}${dates[i]}` : ""}`,
+      note: [
+        `Teil ${i + 1}${dates[i] ? ` · ${dayNameFromDateStr(p.date) ? `${dayNameFromDateStr(p.date)}, ` : ""}${dates[i]}` : ""}${p.time.trim() ? ` · ${p.time.trim()}` : ""}`,
+        p.location.trim() ? `Ort: ${p.location.trim()}` : "",
+      ].filter(Boolean).join("\n"),
     }));
+    const uniq = (vals: string[]) => Array.from(new Set(vals.map((v) => v.trim()).filter(Boolean)));
     const doc = generateParticipantList(
       {
         title: "EINZELLISTE / ANWESENHEIT (EINZELKURS)",
         part: "1, 2 und 3 (Einzelkurs)",
         day: "",
         date: dates.filter(Boolean).join(" · "),
-        time: time.trim(),
-        location: location.trim(),
+        time: uniq(parts.map((p) => p.time)).join(" · "),
+        location: uniq(parts.map((p) => p.location)).join(" · "),
+        extra_info: address.trim() ? [{ label: "Schüler-Adr.:", value: address.trim() }] : [],
         instructor: instructor.trim() || null,
         instructor_number: instructorNumber.trim() || null,
         count_label: "1 Teilnehmer (3 Kursteile)",
@@ -120,14 +125,19 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
           <DialogTitle className="font-heading">Einzel-Anwesenheitsliste (1 Schüler, 3 Kursteile)</DialogTitle>
         </DialogHeader>
 
-        <div><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Vorname Nachname" /></div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Vorname Nachname" /></div>
+          <div><Label>Adresse des Schülers</Label><Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Strasse Nr., PLZ Ort" /></div>
+        </div>
 
         <div className="space-y-3 mt-2">
           {parts.map((p, i) => (
             <div key={i} className="border border-border p-3 space-y-2" style={{ borderRadius: "3px" }}>
-              <div className="grid grid-cols-[auto_1fr] gap-3 items-end">
-                <span className="font-heading font-bold text-sm pb-2">MGK Teil {i + 1}</span>
+              <span className="font-heading font-bold text-sm">MGK Teil {i + 1}</span>
+              <div className="grid sm:grid-cols-3 gap-3">
                 <div><Label>Datum des Kurses</Label><Input type="date" value={p.date} onChange={(e) => setPart(i, { date: e.target.value })} /></div>
+                <div><Label>Uhrzeit</Label><Input value={p.time} onChange={(e) => setPart(i, { time: e.target.value })} placeholder="11:00–15:00" /></div>
+                <div><Label>Adresse des Kurses</Label><Input value={p.location} onChange={(e) => setPart(i, { location: e.target.value })} /></div>
               </div>
               <div className="flex items-center gap-3 flex-wrap">
                 <Button type="button" variant="outline" size="sm" onClick={() => setSignIdx(i)} className="font-body">
@@ -173,8 +183,6 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
                 <Checkbox checked={paid} onCheckedChange={(v) => setPaid(v === true)} /> Bezahlt
               </label>
             </div>
-            <div><Label>Zeit</Label><Input value={time} onChange={(e) => setTime(e.target.value)} placeholder="08:00–12:00" /></div>
-            <div className="sm:col-span-2"><Label>Ort</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} /></div>
             <div><Label>Fahrlehrer</Label><Input value={instructor} onChange={(e) => setInstructor(e.target.value)} /></div>
             <div><Label>Fahrlehrer-Nr.</Label><Input value={instructorNumber} onChange={(e) => setInstructorNumber(e.target.value)} /></div>
           </div>

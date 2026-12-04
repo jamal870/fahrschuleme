@@ -502,6 +502,8 @@ export interface ParticipantCourseInfo {
   count_label?: string | null;
   /** Überschrift des PDFs (Standard: "TEILNEHMERLISTE / ANWESENHEIT") */
   title?: string | null;
+  /** Zusätzliche Zeilen im Kopf links (z. B. Adresse des Schülers bei Einzellisten) */
+  extra_info?: { label: string; value: string }[];
   /** Unterschrift des Fahrlehrers als PNG-Data-URL (optional) */
   instructor_signature?: string | null;
 }
@@ -556,6 +558,7 @@ export function generateParticipantList(
   ly = addKeyValue(doc, "Kurs:", `MGK Teil ${course.part}`, ly, leftX, leftX + 25);
   ly = addKeyValue(doc, "Datum:", [course.day, course.date].filter(Boolean).join(", "), ly, leftX, leftX + 25);
   ly = addKeyValue(doc, "Zeit:", course.time, ly, leftX, leftX + 25);
+  (course.extra_info ?? []).forEach((e) => { ly = addKeyValue(doc, e.label, e.value, ly, leftX, leftX + 25); });
   ry = addKeyValue(doc, "Ort:", course.location, ry, rightX, rightX + 30);
   if (course.instructor) ry = addKeyValue(doc, "Fahrlehrer:", course.instructor, ry, rightX, rightX + 30);
   if (course.instructor_number) ry = addKeyValue(doc, "Fahrlehrer-Nr.:", course.instructor_number, ry, rightX, rightX + 30);
