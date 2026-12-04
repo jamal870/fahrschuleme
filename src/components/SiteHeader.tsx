@@ -83,7 +83,7 @@ const SiteHeader = () => {
     <nav className="sticky top-0 z-40 bg-card border-b-2 border-primary shadow-soft">
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-1 shrink-0" onClick={close}>
-          <BrandLogo imgClassName="h-12 w-auto" />
+          <BrandLogo imgClassName="h-14 w-auto" />
         </Link>
 
         {/* Desktop nav */}
