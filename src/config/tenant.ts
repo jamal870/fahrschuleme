@@ -111,7 +111,7 @@ export const tenantConfig: TenantConfig = {
     name: "Fahrschule me",
     tagline: "Erfahrene Instruktoren · Kleine Gruppen",
     logoText: { main: "Fahrschule", accent: "me", sub: "" },
-    logoUrl: "/logo-fahrschule-me-symbol.svg?v=3",
+    logoUrl: "/logo-fahrschule-me-kopfzeile.svg?v=4",
   },
 
   contact: {
