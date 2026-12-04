@@ -192,7 +192,7 @@ const Admin = () => {
       {/* Seitenleiste (ab Tablet) */}
       <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col md:sticky md:top-0 md:h-screen bg-card border-r border-border">
         <div className="flex items-center gap-2 px-4 py-4">
-          <BrandLogo imgClassName="h-9 w-auto" />
+          <BrandLogo imgClassName="h-14 w-auto" />
           <span className="text-xs bg-gradient-primary text-primary-foreground px-2.5 py-1 font-heading font-bold tracking-wide rounded-lg shadow-glow">Admin</span>
         </div>
         <div className="flex-1 overflow-y-auto px-2 py-2"><NavList /></div>
