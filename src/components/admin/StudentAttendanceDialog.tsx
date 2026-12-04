@@ -3,7 +3,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { FileDown, PenLine, Check } from "lucide-react";
 import { toast } from "sonner";
 import SignaturePad from "./SignaturePad";
@@ -17,38 +16,28 @@ interface Props {
 
 interface PartState {
   date: string; // JJJJ-MM-TT
-  time: string;
-  location: string;
-  present: boolean;
   signature: string | null;
 }
 
-const DEFAULT_LOCATION = "Güterstrasse 12, 5430 Wettingen";
+const emptyPart = (): PartState => ({ date: "", signature: null });
+const today = () => new Date().toISOString().slice(0, 10);
 
-const emptyPart = (): PartState => ({ date: "", time: "", location: DEFAULT_LOCATION, present: false, signature: null });
-
-const formatDate = (iso: string): string => {
+const formatDate = (iso: string, withDay = true): string => {
   if (!iso) return "";
   const [y, m, d] = iso.split("-");
-  const day = dayNameFromDateStr(iso);
+  const day = withDay ? dayNameFromDateStr(iso) : "";
   return `${day ? `${day}, ` : ""}${d}.${m}.${y}`;
 };
 
 /**
  * Einzel-Anwesenheitsliste: 1 Schüler, 3 Kursteile (M1–M3).
- * Alles wird von Hand eingetragen, nichts wird gespeichert. Der Schüler kann
- * je Kursteil direkt auf dem Bildschirm unterschreiben (3 Unterschriften) oder
- * die ausgedruckte Liste von Hand unterschreiben.
+ * Eingetragen werden nur Name, Datum und das Datum der drei Kursteile.
+ * Der Schüler unterschreibt je Kursteil (3 Unterschriften) auf dem Bildschirm
+ * oder auf dem Ausdruck. Es wird nichts gespeichert.
  */
 const StudentAttendanceDialog = ({ open, onClose }: Props) => {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [phone, setPhone] = useState("");
-  const [faNumber, setFaNumber] = useState("");
-  const [category, setCategory] = useState("");
-  const [instructor, setInstructor] = useState("");
-  const [instructorNumber, setInstructorNumber] = useState("");
+  const [name, setName] = useState("");
+  const [listDate, setListDate] = useState(today());
   const [parts, setParts] = useState<PartState[]>([emptyPart(), emptyPart(), emptyPart()]);
   const [signIdx, setSignIdx] = useState<number | null>(null);
 
@@ -56,63 +45,38 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
     setParts((prev) => prev.map((p, k) => (k === i ? { ...p, ...patch } : p)));
 
   const reset = () => {
-    setFirstName(""); setLastName(""); setBirthDate(""); setPhone(""); setFaNumber(""); setCategory("");
+    setName(""); setListDate(today());
     setParts([emptyPart(), emptyPart(), emptyPart()]);
   };
 
   const download = () => {
     const doc = generateStudentAttendanceList(
-      {
-        first_name: firstName.trim(), last_name: lastName.trim(),
-        birth_date: birthDate.trim(), phone: phone.trim(), fa_number: faNumber.trim(),
-        category: category.trim(), instructor: instructor.trim(), instructor_number: instructorNumber.trim(),
-      },
-      parts.map((p, i) => ({
-        part: i + 1,
-        date: formatDate(p.date),
-        time: p.time.trim(),
-        location: p.location.trim(),
-        present: p.present,
-        signature: p.signature,
-      }))
+      { name: name.trim(), date: formatDate(listDate, false) },
+      parts.map((p, i) => ({ part: i + 1, date: formatDate(p.date), signature: p.signature }))
     );
-    const nm = `${lastName}_${firstName}`.trim().replace(/[^\wäöüÄÖÜ-]+/g, "_") || "Schueler";
+    const nm = name.trim().replace(/[^\wäöüÄÖÜ-]+/g, "_") || "Schueler";
     downloadPdf(doc, `Anwesenheit_MGK_${nm}.pdf`);
     toast.success("PDF erstellt");
   };
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-heading">Einzel-Anwesenheitsliste (1 Schüler, 3 Kursteile)</DialogTitle>
         </DialogHeader>
 
-        <div className="grid sm:grid-cols-3 gap-3">
-          <div><Label>Vorname</Label><Input value={firstName} onChange={(e) => setFirstName(e.target.value)} /></div>
-          <div><Label>Nachname</Label><Input value={lastName} onChange={(e) => setLastName(e.target.value)} /></div>
-          <div><Label>Geburtsdatum</Label><Input value={birthDate} onChange={(e) => setBirthDate(e.target.value)} placeholder="TT.MM.JJJJ" /></div>
-          <div><Label>Telefon</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-          <div><Label>FA-Nr. (Lernfahrausweis)</Label><Input value={faNumber} onChange={(e) => setFaNumber(e.target.value)} /></div>
-          <div><Label>Kategorie</Label><Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="A1 / A2 / A" /></div>
-          <div><Label>Fahrlehrer</Label><Input value={instructor} onChange={(e) => setInstructor(e.target.value)} /></div>
-          <div><Label>Fahrlehrer-Nr.</Label><Input value={instructorNumber} onChange={(e) => setInstructorNumber(e.target.value)} /></div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Vorname Nachname" /></div>
+          <div><Label>Datum</Label><Input type="date" value={listDate} onChange={(e) => setListDate(e.target.value)} /></div>
         </div>
 
         <div className="space-y-3 mt-2">
           {parts.map((p, i) => (
             <div key={i} className="border border-border p-3 space-y-2" style={{ borderRadius: "3px" }}>
-              <div className="flex items-center justify-between">
-                <span className="font-heading font-bold text-sm">MGK Teil {i + 1}</span>
-                <label className="flex items-center gap-2 text-sm font-body">
-                  <Checkbox checked={p.present} onCheckedChange={(v) => setPart(i, { present: v === true })} />
-                  anwesend
-                </label>
-              </div>
-              <div className="grid sm:grid-cols-3 gap-3">
-                <div><Label>Datum</Label><Input type="date" value={p.date} onChange={(e) => setPart(i, { date: e.target.value })} /></div>
-                <div><Label>Zeit</Label><Input value={p.time} onChange={(e) => setPart(i, { time: e.target.value })} placeholder="08:00–12:00" /></div>
-                <div><Label>Ort</Label><Input value={p.location} onChange={(e) => setPart(i, { location: e.target.value })} /></div>
+              <div className="grid grid-cols-[auto_1fr] gap-3 items-end">
+                <span className="font-heading font-bold text-sm pb-2">MGK Teil {i + 1}</span>
+                <div><Label>Datum des Kurses</Label><Input type="date" value={p.date} onChange={(e) => setPart(i, { date: e.target.value })} /></div>
               </div>
               <div className="flex items-center gap-3">
                 <Button type="button" variant="outline" size="sm" onClick={() => setSignIdx(i)} className="font-body">
@@ -144,13 +108,13 @@ const StudentAttendanceDialog = ({ open, onClose }: Props) => {
           <DialogContent className="max-w-xl">
             <DialogHeader>
               <DialogTitle className="font-heading">
-                Unterschrift – {firstName} {lastName} · Teil {signIdx !== null ? signIdx + 1 : ""}
+                Unterschrift – {name} · Teil {signIdx !== null ? signIdx + 1 : ""}
               </DialogTitle>
             </DialogHeader>
             {signIdx !== null && (
               <SignaturePad
                 initial={parts[signIdx].signature}
-                onSave={(data) => { setPart(signIdx, { signature: data, present: true }); setSignIdx(null); }}
+                onSave={(data) => { setPart(signIdx, { signature: data }); setSignIdx(null); }}
                 onCancel={() => setSignIdx(null)}
               />
             )}
