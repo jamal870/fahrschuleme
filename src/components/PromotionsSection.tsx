@@ -42,48 +42,18 @@ const PromotionsSection = () => {
   return (
     <section
       id="aktionen"
-      className="relative overflow-hidden py-20 bg-foreground"
-      style={{
-        boxShadow: "inset 0 0 100px -30px hsl(var(--primary) / 0.25), 0 0 60px -20px hsl(var(--primary) / 0.35)",
-      }}
+      className="relative overflow-hidden py-20 bg-background"
     >
-      {/* Background decorations */}
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, hsl(var(--primary)) 1px, transparent 0)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute -top-32 -right-32 w-96 h-96 rounded-full blur-3xl opacity-40"
-        style={{ background: "hsl(var(--primary))" }}
-      />
-      <div
-        aria-hidden
-        className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full blur-3xl opacity-30"
-        style={{ background: "hsl(var(--primary))" }}
-      />
-      {/* Top glow line */}
-      <div
-        aria-hidden
-        className="absolute top-0 left-0 right-0 h-px"
-        style={{ background: "linear-gradient(90deg, transparent, hsl(var(--primary) / 0.8), transparent)" }}
-      />
-
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-4 py-1.5 mb-4 border border-primary/40 animate-pulse" style={{ borderRadius: "3px" }}>
+          <div className="inline-flex items-center gap-2 bg-primary/20 text-primary px-4 py-1.5 mb-4 border border-primary/40 rounded-md">
             <Sparkles className="w-3.5 h-3.5" />
             <span className="text-xs font-heading font-bold uppercase tracking-widest">Limitierte Aktionen</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-heading font-bold text-background mb-3">
+          <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-3">
             Nur jetzt: <span className="text-primary">{items[0]?.title || "Spare richtig"}</span>
           </h2>
-          <p className="text-background/60 font-body max-w-xl mx-auto">
+          <p className="text-muted-foreground font-body max-w-xl mx-auto">
             Aktuelle Angebote – solange verfügbar. Schnell sein lohnt sich.
           </p>
         </div>
@@ -100,17 +70,10 @@ const PromotionsSection = () => {
           {items.map((p, idx) => (
             <article
               key={p.id}
-              className="group relative bg-card p-7 md:p-10 flex flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1"
-              style={{
-                borderRadius: "3px",
-                boxShadow: "0 20px 50px -20px hsl(var(--primary) / 0.5)",
-              }}
+              className="group relative bg-card border border-border rounded-xl shadow-soft p-7 md:p-10 flex flex-col overflow-hidden"
             >
               {/* Top accent stripe */}
-              <div
-                className="absolute top-0 left-0 right-0 h-1"
-                style={{ background: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.4))" }}
-              />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
 
               {/* Corner number */}
               <span className="absolute top-4 right-4 font-heading font-bold text-6xl text-primary/10 leading-none select-none">
@@ -163,15 +126,6 @@ const PromotionsSection = () => {
                 />
               )}
 
-              {/* Hover glow */}
-              <div
-                aria-hidden
-                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                style={{
-                  background:
-                    "radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.08), transparent 60%)",
-                }}
-              />
             </article>
           ))}
         </div>

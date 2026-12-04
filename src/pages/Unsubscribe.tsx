@@ -80,7 +80,7 @@ export default function Unsubscribe() {
 
         {status === "valid" && (
           <>
-            <AlertTriangle className="w-16 h-16 text-amber-500 mx-auto mb-4" />
+            <AlertTriangle className="w-16 h-16 text-primary mx-auto mb-4" />
             <h1 className="text-2xl font-bold font-heading text-foreground mb-2">E-Mail-Abmeldung</h1>
             <p className="text-muted-foreground mb-6">Möchtest du dich wirklich von unseren E-Mails abmelden?</p>
             <Button onClick={handleUnsubscribe} variant="destructive">Abmeldung bestätigen</Button>
@@ -89,7 +89,7 @@ export default function Unsubscribe() {
 
         {status === "success" && (
           <>
-            <CheckCircle className="w-16 h-16 text-accent mx-auto mb-4" />
+            <CheckCircle className="w-16 h-16 text-primary mx-auto mb-4" />
             <h1 className="text-2xl font-bold font-heading text-foreground mb-2">Erfolgreich abgemeldet</h1>
             <p className="text-muted-foreground mb-6">Du erhältst keine weiteren E-Mails von uns.</p>
             <Button asChild><Link to="/">Zur Startseite</Link></Button>

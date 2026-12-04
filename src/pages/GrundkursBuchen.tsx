@@ -698,7 +698,7 @@ export default function GrundkursBuchen() {
                   <Button
                     onClick={handleSubmit}
                     disabled={isSubmitting || (a1Only && !a1Confirmed) || !termsAccepted}
-                    className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-8 py-3 text-lg"
+                    className="gap-2 px-8 py-3 text-lg"
                   >
                     {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                     {paymentMethod === "stripe" ? "Weiter zur Zahlung" : "Jetzt verbindlich buchen"}
@@ -787,7 +787,7 @@ function CourseSection({
     <div>
       <h2 className="text-2xl font-bold font-heading text-primary mb-1 flex items-center gap-2">
         🏍️ MGK Teil {partNum} – {requiresPrev ? "Übersicht" : "Datum wählen"}
-        {selected && <Check className="w-5 h-5 text-accent" />}
+        {selected && <Check className="w-5 h-5 text-primary" />}
       </h2>
       <p className="text-sm text-muted-foreground mb-6">
         {partNum === 1
