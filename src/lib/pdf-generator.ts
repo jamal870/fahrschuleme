@@ -740,6 +740,148 @@ export function generateParticipantList(
   return doc;
 }
 
+// ── Einzel-Anwesenheitsliste: 1 Schüler, 3 Kursteile ──
+
+export interface StudentAttendancePart {
+  part: number;
+  /** Anzeigetext, z. B. "Freitag, 20.11.2026" (leer = von Hand ausfüllen) */
+  date: string;
+  time: string;
+  location: string;
+  present: boolean;
+  /** Unterschrift des Schülers als PNG-Data-URL (leer = auf Papier unterschreiben) */
+  signature?: string | null;
+}
+
+export interface StudentAttendanceInfo {
+  first_name: string;
+  last_name: string;
+  birth_date?: string;
+  phone?: string;
+  fa_number?: string;
+  category?: string;
+  instructor?: string;
+  instructor_number?: string;
+  instructor_signature?: string | null;
+}
+
+export function generateStudentAttendanceList(
+  student: StudentAttendanceInfo,
+  parts: StudentAttendancePart[]
+): jsPDF {
+  const doc = new jsPDF({ orientation: "landscape" });
+  let y = addLogo(doc);
+  y = addAccentBar(doc, y, 257);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.setTextColor(...DARK);
+  doc.text("ANWESENHEIT MOTORRAD-GRUNDKURS (MGK)", 20, y + 4);
+  y += 12;
+
+  const leftX = 20;
+  const rightX = 160;
+  let ly = y;
+  let ry = y;
+  const name = `${student.first_name} ${student.last_name}`.trim();
+  ly = addKeyValue(doc, "Schüler/in:", name || "______________________", ly, leftX, leftX + 30);
+  ly = addKeyValue(doc, "Geburtsdatum:", student.birth_date || "______________", ly, leftX, leftX + 30);
+  ly = addKeyValue(doc, "Telefon:", student.phone || "______________", ly, leftX, leftX + 30);
+  ry = addKeyValue(doc, "Kategorie:", student.category || "______________", ry, rightX, rightX + 35);
+  ry = addKeyValue(doc, "FA-Nr. (Lernfahrausweis):", student.fa_number || "______________", ry, rightX, rightX + 50);
+  if (student.instructor) ry = addKeyValue(doc, "Fahrlehrer:", student.instructor, ry, rightX, rightX + 35);
+  if (student.instructor_number) ry = addKeyValue(doc, "Fahrlehrer-Nr.:", student.instructor_number, ry, rightX, rightX + 35);
+  y = Math.max(ly, ry) + 6;
+
+  const cols = [
+    { label: "Kursteil", x: 20, w: 26 },
+    { label: "Datum", x: 46, w: 52 },
+    { label: "Zeit", x: 98, w: 30 },
+    { label: "Ort", x: 128, w: 62 },
+    { label: "Anw.", x: 190, w: 14 },
+    { label: "Unterschrift Schüler/in", x: 204, w: 73 },
+  ];
+
+  doc.setFillColor(...CYAN);
+  doc.rect(20, y, 257, 8, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  doc.setTextColor(...WHITE);
+  cols.forEach((c) => doc.text(c.label, c.x + 1, y + 5.5));
+  y += 8;
+
+  const ROW_H = 24;
+  parts.forEach((p, i) => {
+    if (i % 2 === 0) {
+      doc.setFillColor(...BG_WARM);
+      doc.rect(20, y, 257, ROW_H, "F");
+    }
+    doc.setDrawColor(...LIGHT_GRAY);
+    cols.forEach((c) => doc.line(c.x, y, c.x, y + ROW_H));
+    doc.line(277, y, 277, y + ROW_H);
+    doc.line(20, y + ROW_H, 277, y + ROW_H);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(...DARK);
+    doc.text(`MGK Teil ${p.part}`, cols[0].x + 1, y + ROW_H / 2 + 1.5);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    const cell = (idx: number, text: string) => {
+      const lines = doc.splitTextToSize(text || "", cols[idx].w - 2) as string[];
+      const top = y + (ROW_H - lines.length * 3.8) / 2 + 3;
+      lines.forEach((ln, k) => doc.text(ln, cols[idx].x + 1, top + k * 3.8));
+    };
+    cell(1, p.date);
+    cell(2, p.time);
+    cell(3, p.location);
+
+    const box = 5;
+    const bx = cols[4].x + (cols[4].w - box) / 2;
+    const by = y + (ROW_H - box) / 2;
+    doc.setDrawColor(...DARK);
+    doc.rect(bx, by, box, box);
+    if (p.present) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(34, 139, 34);
+      doc.text("X", bx + 0.8, by + 4.4);
+    }
+    if (p.signature) {
+      try {
+        doc.addImage(p.signature, "PNG", cols[5].x + 2, y + 1.5, cols[5].w - 4, ROW_H - 3);
+      } catch (_e) { /* ungültiges Bild ignorieren */ }
+    }
+    y += ROW_H;
+  });
+
+  y += 8;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...GRAY);
+  doc.text("Mit der Unterschrift bestätigt der/die Schüler/in die Teilnahme am jeweiligen Kursteil (je 4 Stunden).", 20, y);
+
+  const sigX = 160;
+  const sigW = 117;
+  const sigLineY = y + 14;
+  if (student.instructor_signature) {
+    try {
+      doc.addImage(student.instructor_signature, "PNG", sigX + 2, sigLineY - 11, 50, 11);
+    } catch (_e) { /* ignorieren */ }
+  }
+  doc.setDrawColor(...DARK);
+  doc.line(sigX, sigLineY, sigX + sigW, sigLineY);
+  doc.setFontSize(8);
+  doc.text(
+    `Unterschrift Fahrlehrer${student.instructor ? `: ${student.instructor}` : ""}`,
+    sigX, sigLineY + 4
+  );
+
+  addFooter(doc);
+  return doc;
+}
+
 // ── Download Helper ──
 
 export function downloadPdf(doc: jsPDF, filename: string) {
