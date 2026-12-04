@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { FileDown, RefreshCw, Check, Archive } from "lucide-react";
+import { FileDown, RefreshCw, Check, Archive, ChevronRight, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { backfillExpiredCourses, type BackfillResult } from "@/lib/attendance-backfill";
 import { downloadPdf } from "@/lib/pdf-generator";
@@ -17,6 +17,8 @@ import {
 /** Ein Eintrag = ein Schüler an einem Kurstag */
 interface Entry {
   key: string;
+  groupKey: string;
+  groupTitle: string;
   date: string | null; // JJJJ-MM-TT
   kind: string;
   name: string;
@@ -91,14 +93,14 @@ const AdminAttendanceArchive = () => {
     const out: Entry[] = [];
     archive.forEach((r) => {
       (r.entries ?? []).forEach((e, idx) => out.push({
-        key: `a-${r.id}-${idx}`, date: r.course_date, kind: `MGK Teil ${r.part}`, name: e.name || `${e.first_name} ${e.last_name}`.trim(),
+        key: `a-${r.id}-${idx}`, groupKey: `a-${r.id}`, groupTitle: `MGK Teil ${r.part}`, date: r.course_date, kind: `MGK Teil ${r.part}`, name: e.name || `${e.first_name} ${e.last_name}`.trim(),
         phone: e.phone, time: r.time, location: r.location, present: e.present, signature: e.signature,
         pdf: () => downloadPdf(buildArchivePdf(r), `Anwesenheit_MGK${r.part}_${(r.date_label || "").replace(/\./g, "-")}.pdf`),
       }));
     });
     individual.forEach((l) => {
       (l.parts ?? []).forEach((p, idx) => out.push({
-        key: `i-${l.id}-${idx}`, date: p.date || null, kind: `Einzelkurs Teil ${idx + 1}`, name: l.name, phone: l.phone,
+        key: `i-${l.id}-${idx}`, groupKey: `i-${l.id}`, groupTitle: `Einzelkurs · ${l.name || "ohne Namen"}`, date: p.date || null, kind: `Einzelkurs Teil ${idx + 1}`, name: l.name, phone: l.phone,
         time: p.time, location: p.location, present: p.present || !!p.signature, signature: p.signature,
         pdf: async () => {
           const sig = await fetchDefaultSignature().catch(() => null);
@@ -123,6 +125,24 @@ const AdminAttendanceArchive = () => {
   }, [entries, search, from, to, onlyPresent]);
 
   const presentCount = filtered.filter((e) => e.present).length;
+
+  // Nach Kurs gruppieren (ein Kurstag bzw. eine Einzelliste = eine Gruppe), Reihenfolge wie die sortierte Liste
+  const groups = useMemo(() => {
+    const map = new Map<string, { key: string; title: string; date: string | null; time: string; location: string; entries: Entry[] }>();
+    filtered.forEach((e) => {
+      let g = map.get(e.groupKey);
+      if (!g) { g = { key: e.groupKey, title: e.groupTitle, date: e.date, time: e.time, location: e.location, entries: [] }; map.set(e.groupKey, g); }
+      g.entries.push(e);
+    });
+    return Array.from(map.values());
+  }, [filtered]);
+
+  const [openKeys, setOpenKeys] = useState<Set<string>>(new Set());
+  // Bei Suche/Filter alles aufgeklappt, sonst zugeklappt (kurze Übersicht pro Kurs)
+  const filtersActive = !!(search.trim() || from || to || onlyPresent);
+  const isOpen = (key: string) => filtersActive || openKeys.has(key);
+  const toggle = (key: string) =>
+    setOpenKeys((prev) => { const n = new Set(prev); if (n.has(key)) n.delete(key); else n.add(key); return n; });
 
   return (
     <Card>
@@ -166,9 +186,15 @@ const AdminAttendanceArchive = () => {
           </p>
         )}
         <p className="px-4 py-2 text-xs text-muted-foreground font-body">
-          {filtered.length} Einträge · {presentCount} anwesend · nach Datum sortiert (neueste zuerst). Gruppenlisten erscheinen hier, sobald du im Kurstermin
+          {groups.length} Kurse · {filtered.length} Einträge · {presentCount} anwesend · nach Kurs gruppiert, neueste zuerst. Gruppenlisten erscheinen hier, sobald du im Kurstermin
           «Abschliessen &amp; archivieren» klickst oder die Liste als PDF herunterlädst. Einzellisten erscheinen automatisch.
         </p>
+        {!filtersActive && groups.length > 0 && (
+          <div className="px-4 pb-2 flex gap-2">
+            <Button variant="ghost" size="sm" className="font-body h-7 px-2" onClick={() => setOpenKeys(new Set(groups.map((g) => g.key)))}>Alle aufklappen</Button>
+            <Button variant="ghost" size="sm" className="font-body h-7 px-2" onClick={() => setOpenKeys(new Set())}>Alle zuklappen</Button>
+          </div>
+        )}
         {loading ? <p className="p-6 text-muted-foreground text-center font-body">Laden...</p> : filtered.length === 0 ? (
           <p className="p-6 text-muted-foreground text-center font-body">Keine Einträge gefunden.</p>
         ) : (
@@ -185,23 +211,44 @@ const AdminAttendanceArchive = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((e) => (
-                <TableRow key={e.key}>
-                  <TableCell className="font-body whitespace-nowrap">{toCh(e.date)}</TableCell>
-                  <TableCell className="font-body whitespace-nowrap">{e.kind}</TableCell>
-                  <TableCell className="font-body font-medium">{e.name || "–"}</TableCell>
-                  <TableCell className="font-body text-muted-foreground text-xs">{[e.time, e.location].filter(Boolean).join(" · ") || "–"}</TableCell>
-                  <TableCell>{e.present ? <Check className="w-4 h-4 text-green-600" aria-label="anwesend" /> : <span className="text-muted-foreground">–</span>}</TableCell>
-                  <TableCell>
-                    {e.signature
-                      ? <img src={e.signature} alt={`Unterschrift ${e.name}`} className="h-10 w-28 object-contain border border-border bg-white" />
-                      : <span className="text-muted-foreground text-xs">keine</span>}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" title="Liste als PDF" onClick={() => e.pdf()}><FileDown className="w-4 h-4" /></Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {groups.map((g) => {
+                const open = isOpen(g.key);
+                const present = g.entries.filter((e) => e.present).length;
+                return [
+                  <TableRow key={`h-${g.key}`} className="bg-section-alt hover:bg-section-alt cursor-pointer" onClick={() => toggle(g.key)}>
+                    <TableCell colSpan={6} className="font-body">
+                      <span className="inline-flex items-center gap-2">
+                        {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                        <span className="font-semibold">{toCh(g.date)}</span>
+                        <span className="font-semibold">{g.title}</span>
+                        <span className="text-muted-foreground text-xs">
+                          {[g.time, g.location].filter(Boolean).join(" · ")} · {g.entries.length} {g.entries.length === 1 ? "Eintrag" : "Teilnehmer"} · {present} anwesend
+                        </span>
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon" title="Liste als PDF" onClick={(ev) => { ev.stopPropagation(); g.entries[0].pdf(); }}><FileDown className="w-4 h-4" /></Button>
+                    </TableCell>
+                  </TableRow>,
+                  ...(open ? g.entries.map((e) => (
+                    <TableRow key={e.key}>
+                      <TableCell className="font-body whitespace-nowrap">{toCh(e.date)}</TableCell>
+                      <TableCell className="font-body whitespace-nowrap">{e.kind}</TableCell>
+                      <TableCell className="font-body font-medium">{e.name || "–"}</TableCell>
+                      <TableCell className="font-body text-muted-foreground text-xs">{[e.time, e.location].filter(Boolean).join(" · ") || "–"}</TableCell>
+                      <TableCell>{e.present ? <Check className="w-4 h-4 text-green-600" aria-label="anwesend" /> : <span className="text-muted-foreground">–</span>}</TableCell>
+                      <TableCell>
+                        {e.signature
+                          ? <img src={e.signature} alt={`Unterschrift ${e.name}`} className="h-10 w-28 object-contain border border-border bg-white" />
+                          : <span className="text-muted-foreground text-xs">keine</span>}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" title="Liste als PDF" onClick={() => e.pdf()}><FileDown className="w-4 h-4" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  )) : []),
+                ];
+              })}
             </TableBody>
           </Table>
         )}
