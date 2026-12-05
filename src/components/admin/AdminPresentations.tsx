@@ -268,6 +268,8 @@ const AdminPresentations = () => {
         <PresentationEmbedViewer
           url={embedViewer.url}
           title={embedViewer.title}
+          videos={embedViewer.item?.videos ?? []}
+          resolveVideoSrc={(path) => signedUrl(path)}
           onSwitchToPdf={
             embedViewer.item?.pdf_path
               ? () => {

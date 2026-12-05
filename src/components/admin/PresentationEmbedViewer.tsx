@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { X, ExternalLink } from "lucide-react";
+import { X, ExternalLink, Film, Play } from "lucide-react";
+import { getEmbedUrl, type SlideVideo } from "@/lib/presentation-videos";
 import InkOverlay from "./InkOverlay";
 
 type Props = {
@@ -9,16 +10,36 @@ type Props = {
   onClose: () => void;
   /** Zurück zur PDF-Ansicht (Stift + Video-Knöpfe), falls eine PDF-Version vorhanden ist */
   onSwitchToPdf?: () => void;
+  /** Zugeordnete Videos: erscheinen als Abspiel-Knöpfe über dem Player */
+  videos?: SlideVideo[];
+  resolveVideoSrc?: (path: string) => Promise<string | null>;
 };
 
 /**
  * Vollbild-Anzeige einer Google-Präsentation im Original-Player:
  * Animationen, Übergänge und eingebettete Videos funktionieren 1:1.
  */
-const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf }: Props) => {
+const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf, videos = [], resolveVideoSrc }: Props) => {
+  const [playing, setPlaying] = useState<{ src: string; title: string; embed: boolean } | null>(null);
+
+  const openVideo = async (v: SlideVideo) => {
+    if (v.url) {
+      const embed = getEmbedUrl(v.url);
+      setPlaying({ src: embed ?? v.url, title: v.title ?? "Video", embed: !!embed });
+      return;
+    }
+    if (v.path && resolveVideoSrc) {
+      const src = await resolveVideoSrc(v.path);
+      if (src) setPlaying({ src, title: v.title ?? "Video", embed: false });
+    }
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (playing) setPlaying(null);
+        else onClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -26,7 +47,7 @@ const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf }: Props) 
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [onClose]);
+  }, [onClose, playing]);
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
@@ -60,6 +81,43 @@ const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf }: Props) 
           allowFullScreen
         />
         <InkOverlay />
+
+        {!playing && videos.length > 0 && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex flex-wrap justify-center gap-2 px-3 max-w-full">
+            {[...videos].sort((a, b) => a.slide - b.slide).map((v, i) => (
+              <Button key={i} size="sm" onClick={() => openVideo(v)} className="font-body shadow-soft">
+                <Play className="w-4 h-4 mr-1" fill="currentColor" />
+                Video Folie {v.slide}{v.title ? `: ${v.title}` : ""}
+              </Button>
+            ))}
+          </div>
+        )}
+
+        {playing && (
+          <div className="absolute inset-0 z-20 bg-black flex flex-col">
+            <div className="flex items-center justify-between gap-3 px-4 py-2">
+              <span className="font-heading font-bold text-white truncate flex items-center gap-2">
+                <Film className="w-4 h-4" /> {playing.title}
+              </span>
+              <Button size="sm" variant="secondary" onClick={() => setPlaying(null)} className="font-body">
+                <X className="w-4 h-4 mr-1" /> Zurück zur Präsentation
+              </Button>
+            </div>
+            <div className="flex-1 min-h-0 flex items-center justify-center">
+              {playing.embed ? (
+                <iframe
+                  src={playing.src}
+                  title={playing.title}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                />
+              ) : (
+                <video src={playing.src} controls autoPlay className="max-w-full max-h-full" onEnded={() => setPlaying(null)} />
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
