@@ -3,6 +3,17 @@
 @tailwind utilities;
 
 
+/* Grosse Bildschirme: öffentliche Seiten skalieren über rem mit (Admin bleibt unverändert) */
+@media (min-width: 1600px) {
+  html:not(:has(.admin-scope)) { font-size: 112.5%; }
+}
+@media (min-width: 1920px) {
+  html:not(:has(.admin-scope)) { font-size: 125%; }
+}
+@media (min-width: 2400px) {
+  html:not(:has(.admin-scope)) { font-size: 150%; }
+}
+
 @layer base {
   :root {
     --background: 240 11% 96%;
