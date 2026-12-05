@@ -154,7 +154,7 @@ const Kurstermine = () => {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Motorrad-Grundkurs Termine 2026 Wettingen | Fahrschule me"
+        title="Motorrad-Grundkurs in Wettingen: Termine & Buchung | Fahrschule me"
         description="Alle aktuellen MGK-Termine in Wettingen: Teil 1, 2 und 3 mit freien Plätzen, Preisen und direkter Online-Buchung bei Fahrschule me."
         path="/kurstermine"
         jsonLd={rows.length ? buildEventJsonLd(rows) : undefined}
@@ -165,8 +165,13 @@ const Kurstermine = () => {
           Motorrad-Grundkurs Termine in Wettingen
         </h1>
         <p className="text-muted-foreground font-body mb-8">
-          Alle freien MGK-Termine 2026 bei {tenantConfig.brand.name}. Der Kurs besteht aus 3 Teilen
+          Alle freien Termine für den Motorrad-Grundkurs bei {tenantConfig.brand.name}. Der Kurs besteht aus 3 Teilen
           (je 4h) und ist für die Kategorien A1, A2 und A gesetzlich vorgeschrieben.
+        </p>
+        <p className="text-muted-foreground font-body mb-8">
+          So buchst du: Klicke bei einem Termin auf «Buchen». Auf der Buchungsseite wählst du die Termine der drei
+          Kursteile in der richtigen Reihenfolge, gibst deine Angaben ein und schliesst die Buchung ab. Die
+          Bestätigung erhältst du per E-Mail.
         </p>
         <section className="font-body text-muted-foreground space-y-4 my-8">
           <h2 className="text-xl font-heading font-bold text-foreground">Motorrad-Grundkurs Termine sinnvoll planen</h2>
