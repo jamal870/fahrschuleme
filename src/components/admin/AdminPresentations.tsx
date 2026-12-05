@@ -131,9 +131,13 @@ const AdminPresentations = () => {
     return data.signedUrl;
   };
 
-  const present = async (p: Presentation) => {
+  // Reihenfolge: Hat der Eintrag eine PDF-Version mit zugeordneten Videos (oder keinen Google-Link),
+  // öffnet «Präsentieren» die PDF-Ansicht (Stift + Video-Knöpfe). Sonst der Google-Player.
+  // «Google-Player» (mode = "google") öffnet bei Einträgen mit beidem gezielt den Google-Player.
+  const present = async (p: Presentation, mode?: "google") => {
     const embed = p.embed_url ? toEmbedUrl(p.embed_url) : null;
-    if (embed) return setEmbedViewer({ url: embed, title: p.title });
+    const preferPdf = !!p.pdf_path && mode !== "google" && (!embed || (p.videos?.length ?? 0) > 0);
+    if (embed && !preferPdf) return setEmbedViewer({ url: embed, title: p.title });
     if (p.pdf_path) {
       const url = await signedUrl(p.pdf_path);
       if (url) setViewer({ url, title: p.title, videos: p.videos ?? [] });
@@ -228,6 +232,11 @@ const AdminPresentations = () => {
                 <Button size="sm" onClick={() => present(p)} disabled={!p.pdf_path && !p.embed_url && !isOfficeFile(p.pptx_path)} className="font-body">
                   <Play className="w-4 h-4 mr-1" /> Präsentieren
                 </Button>
+                {p.pdf_path && p.embed_url && toEmbedUrl(p.embed_url) && (
+                  <Button size="sm" variant="outline" onClick={() => present(p, "google")} className="font-body">
+                    <Play className="w-4 h-4 mr-1" /> Google-Player
+                  </Button>
+                )}
                 {p.pdf_path && (
                   <Button size="sm" variant="outline" onClick={() => download(p.pdf_path!)} className="font-body">
                     <Download className="w-4 h-4 mr-1" /> PDF
