@@ -45,6 +45,7 @@ const AdminPresentations = () => {
   const [viewer, setViewer] = useState<{ url: string; title: string; videos: SlideVideo[]; item?: Presentation } | null>(null);
   const [videoEditor, setVideoEditor] = useState<Presentation | null>(null);
   const [editItem, setEditItem] = useState<Presentation | null>(null);
+  const [videoPdfUrl, setVideoPdfUrl] = useState<string | null>(null);
 
 
   const load = async () => {
@@ -249,7 +250,10 @@ const AdminPresentations = () => {
                     <Download className="w-4 h-4 mr-1" /> {sourceLabel(p.pptx_path)}
                   </Button>
                 )}
-                <Button size="sm" variant="outline" onClick={() => setVideoEditor(p)} className="font-body">
+                <Button size="sm" variant="outline" onClick={async () => {
+                    setVideoPdfUrl(p.pdf_path ? await signedUrl(p.pdf_path) : null);
+                    setVideoEditor(p);
+                  }} className="font-body">
                   <Film className="w-4 h-4 mr-1" /> Videos{p.videos?.length ? ` (${p.videos.length})` : ""}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setEditItem(p)} className="font-body">
@@ -311,6 +315,7 @@ const AdminPresentations = () => {
           presentationId={videoEditor.id}
           presentationTitle={videoEditor.title}
           videos={videoEditor.videos ?? []}
+          pdfUrl={videoPdfUrl}
           onClose={() => setVideoEditor(null)}
           onSaved={load}
         />
