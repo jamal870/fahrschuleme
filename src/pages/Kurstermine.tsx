@@ -7,6 +7,7 @@ import Seo, { BUSINESS_ID } from "@/components/Seo";
 import { tenantConfig } from "@/config/tenant";
 import { dedupeCourses } from "@/lib/course-dedupe";
 import { usePrerenderData } from "@/lib/prerender-data";
+import { zurichDateTime } from "@/lib/zurich-time";
 
 interface CourseRow {
   id: string;
@@ -40,8 +41,8 @@ const buildEventJsonLd = (rows: CourseRow[]) =>
       "@context": "https://schema.org",
       "@type": "Event",
       name: `Motorrad-Grundkurs Teil ${r.part} – ${tenantConfig.brand.name}`,
-      startDate: `${iso}T${start}:00+02:00`,
-      endDate: `${iso}T${end}:00+02:00`,
+      startDate: zurichDateTime(iso, start),
+      endDate: zurichDateTime(iso, end),
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       location: {
