@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Download, Film, Play, Trash2, Upload, Presentation } from "lucide-react";
+import { Download, Film, Pencil, Play, Trash2, Upload, Presentation } from "lucide-react";
 import PresentationViewer from "./PresentationViewer";
 import PresentationVideosDialog from "./PresentationVideosDialog";
 import PresentationEmbedViewer from "./PresentationEmbedViewer";
+import PresentationEditDialog from "./PresentationEditDialog";
 import { toEmbedUrl } from "@/lib/presentation-embed";
 import { parseVideos, type SlideVideo } from "@/lib/presentation-videos";
 
@@ -43,6 +44,7 @@ const AdminPresentations = () => {
   const [embedViewer, setEmbedViewer] = useState<{ url: string; title: string; item?: Presentation } | null>(null);
   const [viewer, setViewer] = useState<{ url: string; title: string; videos: SlideVideo[]; item?: Presentation } | null>(null);
   const [videoEditor, setVideoEditor] = useState<Presentation | null>(null);
+  const [editItem, setEditItem] = useState<Presentation | null>(null);
 
 
   const load = async () => {
@@ -250,6 +252,9 @@ const AdminPresentations = () => {
                 <Button size="sm" variant="outline" onClick={() => setVideoEditor(p)} className="font-body">
                   <Film className="w-4 h-4 mr-1" /> Videos{p.videos?.length ? ` (${p.videos.length})` : ""}
                 </Button>
+                <Button size="sm" variant="outline" onClick={() => setEditItem(p)} className="font-body">
+                  <Pencil className="w-4 h-4 mr-1" /> Bearbeiten
+                </Button>
                 <Button size="sm" variant="ghost" onClick={() => remove(p)} className="font-body text-destructive">
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -293,6 +298,10 @@ const AdminPresentations = () => {
           }
           onClose={() => setViewer(null)}
         />
+      )}
+
+      {editItem && (
+        <PresentationEditDialog item={editItem} onClose={() => setEditItem(null)} onSaved={load} />
       )}
 
       {videoEditor && (
