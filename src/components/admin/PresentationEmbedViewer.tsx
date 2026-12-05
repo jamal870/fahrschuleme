@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { X, ExternalLink } from "lucide-react";
+import InkOverlay from "./InkOverlay";
 
 type Props = {
   url: string;
@@ -43,13 +44,16 @@ const PresentationEmbedViewer = ({ url, title, onClose }: Props) => {
           </Button>
         </div>
       </div>
-      <iframe
-        src={url}
-        title={title}
-        className="flex-1 w-full border-0 bg-black"
-        allow="autoplay; fullscreen; encrypted-media"
-        allowFullScreen
-      />
+      <div className="relative flex-1 min-h-0">
+        <iframe
+          src={url}
+          title={title}
+          className="absolute inset-0 w-full h-full border-0 bg-black"
+          allow="autoplay; fullscreen; encrypted-media"
+          allowFullScreen
+        />
+        <InkOverlay />
+      </div>
     </div>
   );
 };
