@@ -40,8 +40,8 @@ const AdminPresentations = () => {
   const [pptxFile, setPptxFile] = useState<File | null>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [embedUrl, setEmbedUrl] = useState("");
-  const [embedViewer, setEmbedViewer] = useState<{ url: string; title: string } | null>(null);
-  const [viewer, setViewer] = useState<{ url: string; title: string; videos: SlideVideo[] } | null>(null);
+  const [embedViewer, setEmbedViewer] = useState<{ url: string; title: string; item?: Presentation } | null>(null);
+  const [viewer, setViewer] = useState<{ url: string; title: string; videos: SlideVideo[]; item?: Presentation } | null>(null);
   const [videoEditor, setVideoEditor] = useState<Presentation | null>(null);
 
 
@@ -134,13 +134,13 @@ const AdminPresentations = () => {
   // Reihenfolge: Hat der Eintrag eine PDF-Version mit zugeordneten Videos (oder keinen Google-Link),
   // öffnet «Präsentieren» die PDF-Ansicht (Stift + Video-Knöpfe). Sonst der Google-Player.
   // «Google-Player» (mode = "google") öffnet bei Einträgen mit beidem gezielt den Google-Player.
-  const present = async (p: Presentation, mode?: "google") => {
+  const present = async (p: Presentation, mode?: "google" | "pdf") => {
     const embed = p.embed_url ? toEmbedUrl(p.embed_url) : null;
-    const preferPdf = !!p.pdf_path && mode !== "google" && (!embed || (p.videos?.length ?? 0) > 0);
-    if (embed && !preferPdf) return setEmbedViewer({ url: embed, title: p.title });
+    const preferPdf = !!p.pdf_path && mode !== "google" && (mode === "pdf" || !embed || (p.videos?.length ?? 0) > 0);
+    if (embed && !preferPdf) return setEmbedViewer({ url: embed, title: p.title, item: p });
     if (p.pdf_path) {
       const url = await signedUrl(p.pdf_path);
-      if (url) setViewer({ url, title: p.title, videos: p.videos ?? [] });
+      if (url) setViewer({ url, title: p.title, videos: p.videos ?? [], item: p });
       return;
     }
     if (isOfficeFile(p.pptx_path)) {
@@ -263,6 +263,15 @@ const AdminPresentations = () => {
         <PresentationEmbedViewer
           url={embedViewer.url}
           title={embedViewer.title}
+          onSwitchToPdf={
+            embedViewer.item?.pdf_path
+              ? () => {
+                  const it = embedViewer.item!;
+                  setEmbedViewer(null);
+                  present(it, "pdf");
+                }
+              : undefined
+          }
           onClose={() => setEmbedViewer(null)}
         />
       )}
@@ -273,6 +282,15 @@ const AdminPresentations = () => {
           title={viewer.title}
           videos={viewer.videos}
           resolveVideoSrc={(path) => signedUrl(path)}
+          onSwitchToGoogle={
+            viewer.item?.embed_url && toEmbedUrl(viewer.item.embed_url)
+              ? () => {
+                  const it = viewer.item!;
+                  setViewer(null);
+                  present(it, "google");
+                }
+              : undefined
+          }
           onClose={() => setViewer(null)}
         />
       )}

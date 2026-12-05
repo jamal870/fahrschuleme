@@ -17,11 +17,13 @@ type Props = {
   title: string;
   onClose: () => void;
   videos?: SlideVideo[];
+  /** Wechsel in den Google-Player (nur wenn der Eintrag einen Google-Link hat) */
+  onSwitchToGoogle?: () => void;
   /** Löst einen Storage-Pfad in eine abspielbare URL auf */
   resolveVideoSrc?: (path: string) => Promise<string | null>;
 };
 
-const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc }: Props) => {
+const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc, onSwitchToGoogle }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -240,6 +242,11 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc 
           <span className="font-body text-sm text-muted-foreground whitespace-nowrap">
             {total ? `${page} / ${total}` : "…"}
           </span>
+          {onSwitchToGoogle && (
+            <Button variant="outline" size="sm" onClick={onSwitchToGoogle} className="font-body" title="Mit Animationen im Google-Player öffnen">
+              Google-Player
+            </Button>
+          )}
           <Button variant="outline" size="icon" onClick={toggleFullscreen} aria-label="Vollbild">
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </Button>

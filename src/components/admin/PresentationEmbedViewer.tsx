@@ -7,13 +7,15 @@ type Props = {
   url: string;
   title: string;
   onClose: () => void;
+  /** Zurück zur PDF-Ansicht (Stift + Video-Knöpfe), falls eine PDF-Version vorhanden ist */
+  onSwitchToPdf?: () => void;
 };
 
 /**
  * Vollbild-Anzeige einer Google-Präsentation im Original-Player:
  * Animationen, Übergänge und eingebettete Videos funktionieren 1:1.
  */
-const PresentationEmbedViewer = ({ url, title, onClose }: Props) => {
+const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf }: Props) => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -31,6 +33,11 @@ const PresentationEmbedViewer = ({ url, title, onClose }: Props) => {
       <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border">
         <h2 className="font-heading font-bold truncate">{title}</h2>
         <div className="flex items-center gap-2">
+          {onSwitchToPdf && (
+            <Button size="sm" variant="outline" className="font-body" onClick={onSwitchToPdf} title="PDF-Ansicht mit Video-Knöpfen">
+              PDF-Ansicht
+            </Button>
+          )}
           <Button
             size="sm"
             variant="outline"
