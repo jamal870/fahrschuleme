@@ -2,10 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X, Film } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X, Film, Pen, Eraser, Undo2, Trash2 } from "lucide-react";
 import { getEmbedUrl, type SlideVideo } from "@/lib/presentation-videos";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
+// Stift-Anmerkungen: Striche in relativen Koordinaten (0–1), damit sie bei jeder Grösse stimmen.
+type Stroke = { color: string; width: number; pts: [number, number][] };
+const INK_COLORS = ["#e11d48", "#1d4ed8", "#111827", "#16a34a"];
+const ERASE_RADIUS = 0.025;
 
 type Props = {
   url: string;
@@ -25,6 +30,13 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc 
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const inkRef = useRef<HTMLCanvasElement>(null);
+  const strokesRef = useRef<Map<number, Stroke[]>>(new Map());
+  const currentRef = useRef<Stroke | null>(null);
+  const [penOn, setPenOn] = useState(false);
+  const [eraser, setEraser] = useState(false);
+  const [color, setColor] = useState(INK_COLORS[0]);
+  const [, setInkVersion] = useState(0);
   const [playing, setPlaying] = useState<{ src: string; title: string; embed: boolean } | null>(null);
 
   const slideVideos = useMemo(() => videos.filter((v) => v.slide === page), [videos, page]);
@@ -87,6 +99,107 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc 
     return () => window.removeEventListener("resize", onResize);
   }, [render, total]);
 
+  const redrawInk = useCallback(() => {
+    const cv = inkRef.current;
+    const base = canvasRef.current;
+    if (!cv || !base) return;
+    const w = parseFloat(base.style.width) || 0;
+    const h = parseFloat(base.style.height) || 0;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.width = `${w}px`;
+    cv.style.height = `${h}px`;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const list = [...(strokesRef.current.get(page) ?? []), ...(currentRef.current ? [currentRef.current] : [])];
+    for (const st of list) {
+      ctx.strokeStyle = st.color;
+      ctx.lineWidth = st.width * dpr;
+      ctx.beginPath();
+      st.pts.forEach(([x, y], i) => {
+        const px = x * cv.width;
+        const py = y * cv.height;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] * cv.width + 0.1, st.pts[0][1] * cv.height);
+      ctx.stroke();
+    }
+  }, [page]);
+
+  // Nach jedem Neuzeichnen der Folie auch die Anmerkungen neu zeichnen
+  useEffect(() => {
+    const t = window.setTimeout(redrawInk, 60);
+    const onResize = () => window.setTimeout(redrawInk, 120);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [redrawInk, total, page]);
+
+  const relPoint = (e: React.PointerEvent): [number, number] => {
+    const r = (e.currentTarget as HTMLCanvasElement).getBoundingClientRect();
+    return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+  };
+
+  const eraseAt = (pt: [number, number]) => {
+    const list = strokesRef.current.get(page) ?? [];
+    const kept = list.filter((st) => !st.pts.some(([x, y]) => Math.hypot(x - pt[0], y - pt[1]) < ERASE_RADIUS));
+    if (kept.length !== list.length) {
+      strokesRef.current.set(page, kept);
+      redrawInk();
+      setInkVersion((v) => v + 1);
+    }
+  };
+
+  const onInkDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const pt = relPoint(e);
+    if (eraser) {
+      currentRef.current = { color: "", width: 0, pts: [pt] };
+      eraseAt(pt);
+      return;
+    }
+    const w = e.pointerType === "pen" && e.pressure > 0 ? 2 + e.pressure * 3 : 3;
+    currentRef.current = { color, width: w, pts: [pt] };
+    redrawInk();
+  };
+  const onInkMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const cur = currentRef.current;
+    if (!cur) return;
+    const pt = relPoint(e);
+    if (eraser) { eraseAt(pt); return; }
+    cur.pts.push(pt);
+    redrawInk();
+  };
+  const onInkUp = () => {
+    const cur = currentRef.current;
+    currentRef.current = null;
+    if (cur && !eraser && cur.pts.length > 0) {
+      const list = strokesRef.current.get(page) ?? [];
+      strokesRef.current.set(page, [...list, cur]);
+      setInkVersion((v) => v + 1);
+    }
+    redrawInk();
+  };
+  const undoInk = () => {
+    const list = strokesRef.current.get(page) ?? [];
+    strokesRef.current.set(page, list.slice(0, -1));
+    redrawInk();
+    setInkVersion((v) => v + 1);
+  };
+  const clearInk = () => {
+    strokesRef.current.set(page, []);
+    redrawInk();
+    setInkVersion((v) => v + 1);
+  };
+  const hasInk = (strokesRef.current.get(page) ?? []).length > 0;
+
   const next = useCallback(() => setPage((p) => Math.min(p + 1, total || 1)), [total]);
   const prev = useCallback(() => setPage((p) => Math.max(p - 1, 1)), []);
 
@@ -96,6 +209,7 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc 
         if (e.key === "Escape") { e.preventDefault(); setPlaying(null); }
         return;
       }
+      if (e.key === "p" || e.key === "P") { e.preventDefault(); setPenOn((v) => !v); return; }
       if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); next(); }
       if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
       if (e.key === "Escape" && !document.fullscreenElement) onClose();
@@ -139,7 +253,24 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc 
         {error ? (
           <p className="font-body text-destructive text-center px-6">{error}</p>
         ) : (
-          <canvas ref={canvasRef} className="shadow-elegant" style={{ borderRadius: "3px" }} />
+          <div className="relative">
+            <canvas ref={canvasRef} className="shadow-elegant block" style={{ borderRadius: "3px" }} />
+            <canvas
+              ref={inkRef}
+              aria-label="Stift-Ebene"
+              className="absolute inset-0"
+              style={{
+                borderRadius: "3px",
+                touchAction: penOn ? "none" : "auto",
+                pointerEvents: penOn ? "auto" : "none",
+                cursor: penOn ? (eraser ? "cell" : "crosshair") : "default",
+              }}
+              onPointerDown={onInkDown}
+              onPointerMove={onInkMove}
+              onPointerUp={onInkUp}
+              onPointerCancel={onInkUp}
+            />
+          </div>
         )}
 
         {!playing && slideVideos.length > 0 && (
@@ -177,7 +308,39 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc 
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-3 px-4 py-3 border-t border-border">
+      <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-3 border-t border-border">
+        <Button
+          variant={penOn ? "default" : "outline"}
+          onClick={() => { setPenOn((v) => !v); setEraser(false); }}
+          className="font-body"
+          aria-pressed={penOn}
+          title="Stift ein/aus (Taste P)"
+        >
+          <Pen className="w-4 h-4 mr-1" /> Stift
+        </Button>
+        {penOn && (
+          <>
+            {INK_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={`Farbe ${c}`}
+                onClick={() => { setColor(c); setEraser(false); }}
+                className="w-8 h-8 rounded-full border-2 border-border"
+                style={{ backgroundColor: c, outline: !eraser && color === c ? "2px solid hsl(var(--primary))" : "none", outlineOffset: 2 }}
+              />
+            ))}
+            <Button variant={eraser ? "default" : "outline"} size="icon" onClick={() => setEraser((v) => !v)} aria-label="Radierer" aria-pressed={eraser}>
+              <Eraser className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" size="icon" onClick={undoInk} disabled={!hasInk} aria-label="Letzten Strich rückgängig">
+              <Undo2 className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" size="icon" onClick={clearInk} disabled={!hasInk} aria-label="Folie löschen">
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </>
+        )}
         <Button variant="outline" onClick={prev} disabled={page <= 1} className="font-body">
           <ChevronLeft className="w-4 h-4 mr-1" /> Zurück
         </Button>
