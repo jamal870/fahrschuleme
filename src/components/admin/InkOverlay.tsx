@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Pen, Eraser, Undo2, Trash2 } from "lucide-react";
 
@@ -9,7 +9,8 @@ type Stroke = { color: string; width: number; pts: [number, number][] };
 const INK_COLORS = ["#e11d48", "#1d4ed8", "#111827", "#16a34a"];
 const ERASE_RADIUS = 0.025;
 
-const InkOverlay = () => {
+/** `leading`: zusätzliche Knöpfe, die links vom Stift in derselben Leiste stehen (z. B. Video-Knöpfe) */
+const InkOverlay = ({ leading }: { leading?: ReactNode }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Stroke[]>([]);
@@ -119,6 +120,7 @@ const InkOverlay = () => {
         onPointerCancel={up}
       />
       <div className="absolute top-3 right-3 flex flex-wrap items-center justify-end gap-2 pointer-events-auto bg-card/90 backdrop-blur border border-border rounded-xl px-2 py-2 max-w-[calc(100%-1.5rem)]">
+        {leading}
         <Button
           size="sm"
           variant={penOn ? "default" : "outline"}
