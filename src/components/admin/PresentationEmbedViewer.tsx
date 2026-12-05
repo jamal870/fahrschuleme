@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { X, ExternalLink, Film, Play } from "lucide-react";
+import { X, ExternalLink, Film, Play, Maximize2, Minimize2 } from "lucide-react";
 import { getEmbedUrl, type SlideVideo } from "@/lib/presentation-videos";
 import InkOverlay from "./InkOverlay";
 
@@ -20,7 +20,21 @@ type Props = {
  * Animationen, Übergänge und eingebettete Videos funktionieren 1:1.
  */
 const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf, videos = [], resolveVideoSrc }: Props) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [playing, setPlaying] = useState<{ src: string; title: string; embed: boolean } | null>(null);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  // Vollbild der ganzen Ansicht (mit Stift und Video-Knöpfen), nicht des fremden Players allein
+  const toggleFullscreen = async () => {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await rootRef.current?.requestFullscreen?.();
+  };
 
   const openVideo = async (v: SlideVideo) => {
     if (v.url) {
@@ -38,7 +52,7 @@ const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf, videos = 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (playing) setPlaying(null);
-        else onClose();
+        else if (!document.fullscreenElement) onClose();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -50,7 +64,7 @@ const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf, videos = 
   }, [onClose, playing]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+    <div ref={rootRef} className="fixed inset-0 z-50 bg-background flex flex-col">
       <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border">
         <h2 className="font-heading font-bold truncate">{title}</h2>
         <div className="flex items-center gap-2">
@@ -59,13 +73,19 @@ const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf, videos = 
               PDF-Ansicht
             </Button>
           )}
+          <Button size="sm" variant="outline" className="font-body" onClick={toggleFullscreen} title="Vollbild mit Stift und Video-Knöpfen">
+            {isFullscreen ? <Minimize2 className="w-4 h-4 mr-1" /> : <Maximize2 className="w-4 h-4 mr-1" />}
+            Vollbild
+          </Button>
           <Button
             size="sm"
-            variant="outline"
+            variant="ghost"
             className="font-body"
             onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+            title="Nur Google, ohne Stift und Video-Knöpfe"
+            aria-label="In neuem Tab öffnen (ohne Stift und Videos)"
           >
-            <ExternalLink className="w-4 h-4 mr-1" /> Neuer Tab
+            <ExternalLink className="w-4 h-4" />
           </Button>
           <Button size="sm" variant="ghost" onClick={onClose} className="font-body">
             <X className="w-4 h-4" />
