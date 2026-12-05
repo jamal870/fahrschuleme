@@ -5,7 +5,7 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = "Drive me Fahrschule"
-const LOGO_URL = "https://drive-me.ch/logo-lme.png"
+const LOGO_URL = "https://fahrschule-me.ch/logo-fahrschule-me.png"
 
 interface CourseDetail {
   part?: number | string
@@ -80,7 +80,7 @@ const AdminBookingNotificationEmail = ({
       <Container style={container}>
         {/* Header with logo and cyan accent bar */}
         <Section style={headerSection}>
-          <Img src={LOGO_URL} alt="L me Fahrschule Wettingen" width="180" style={logoStyle} />
+          <Img src={LOGO_URL} alt="Fahrschule me" width="120" style={logoStyle} />
         </Section>
         <Section style={accentBar} />
 
@@ -198,9 +198,9 @@ export const template = {
 
 // ── Styles — matches the real site brand (see src/index.css --primary: 195
 // 90% 55% ≈ #25C0F4, font-heading "Sora" / font-body "Manrope",
-// public/logo-lme.png) instead of the old orange/navy scheme.
+// public/logo-fahrschule-me.png) instead of the old orange/navy scheme.
 const CYAN = '#25c0f4'
-const NAVY = '#1d3bbd' // matches the "L" mark in the logo
+const NAVY = '#1d3bbd' // Marineblau aus dem Fahrschule-me-Logo
 const main = { backgroundColor: '#f4f4f5', fontFamily: "'Manrope', Arial, sans-serif" }
 const container = { padding: '32px 24px', maxWidth: '600px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '8px' }
 const headerSection = { backgroundColor: '#ffffff', padding: '16px 25px', borderRadius: '8px 8px 0 0', marginBottom: '4px', textAlign: 'center' as const }

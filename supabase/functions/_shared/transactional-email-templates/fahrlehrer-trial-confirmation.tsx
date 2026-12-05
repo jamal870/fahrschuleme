@@ -4,7 +4,7 @@ import { Body, Button, Container, Head, Heading, Html, Img, Preview, Text, Secti
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = "fahrschule me"
-const LOGO_URL = "https://dspspshgnointeqxgnrw.supabase.co/storage/v1/object/public/email-assets/logo-lme-light.png"
+const LOGO_URL = "https://fahrschule-me.ch/logo-fahrschule-me.png"
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.driveme.fahrschule"
 const APPSTORE_URL = "https://apps.apple.com/ch/app/fahrschule-me/id6762010003"
 
@@ -20,7 +20,7 @@ const Email = ({ contactName, schoolName }: Props) => (
     <Body style={main}>
       <Container style={container}>
         <Section style={headerSection}>
-          <Img src={LOGO_URL} alt="fahrschule me" width="200" style={logoStyle} />
+          <Img src={LOGO_URL} alt="Fahrschule me" width="120" style={logoStyle} />
         </Section>
         <Section style={orangeBar} />
 
@@ -84,7 +84,7 @@ export const template = {
 
 const main = { backgroundColor: '#ffffff', fontFamily: "'DM Sans', Arial, sans-serif" }
 const container = { padding: '32px 24px', maxWidth: '600px', margin: '0 auto' }
-const headerSection = { backgroundColor: '#1a2344', padding: '24px 25px', borderRadius: '8px 8px 0 0', marginBottom: '4px', textAlign: 'center' as const }
+const headerSection = { backgroundColor: '#ffffff', padding: '16px 25px', borderRadius: '8px 8px 0 0', marginBottom: '4px', textAlign: 'center' as const }
 const logoStyle = { margin: '0 auto' }
 const orangeBar = { backgroundColor: '#e8501a', height: '4px', borderRadius: '2px', margin: '0 0 24px' }
 const h1 = { fontSize: '22px', fontWeight: '700' as const, color: '#1a1a1a', margin: '0 0 16px' }

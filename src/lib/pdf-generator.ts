@@ -6,10 +6,13 @@
 
 import jsPDF from "jspdf";
 import { tenantConfig } from "@/config/tenant";
+// Verkleinerte Fassung (600 px) von public/logo-fahrschule-me.png, als Data-URL
+// eingebettet, damit addLogo synchron bleibt.
+import { LOGO_PDF_DATA_URL as logoPdfDataUrl } from "@/assets/logo-fahrschule-me-pdf";
 
 // ── Brand Colors ──
 // Matches the real site brand (src/index.css --primary: 195 90% 55% ≈
-// #25C0F4, plus the navy blue "L" mark from public/logo-lme.png), and is
+// #25C0F4, plus the navy blue of the "Fahrschule me" logo), and is
 // kept in sync with the transactional email templates
 // (supabase/functions/_shared/transactional-email-templates/*.tsx) so PDF and
 // E-Mail share the same header / accent / card look.
@@ -59,6 +62,22 @@ function addLogo(doc: jsPDF) {
   // Navy header band — mirrors the `headerSection` of the transactional emails.
   doc.setFillColor(...NAVY);
   doc.rect(0, 0, pageWidth, 32, "F");
+
+  // Neues Logo «Fahrschule Me im Ring» auf weissem Badge im Kopfband.
+  // Schlägt das Einbetten fehl, bleibt der bisherige Text-Kopf.
+  // Nur mit gültiger Data-URL (Vite-Build); sonst ohne Badge direkt Text-Kopf.
+  if (typeof logoPdfDataUrl === "string" && logoPdfDataUrl.startsWith("data:image/png")) {
+    try {
+      const LOGO_H = 26; // mm, Seitenverhältnis 1600:1347
+      const LOGO_W = LOGO_H * (1600 / 1347);
+      doc.setFillColor(...WHITE);
+      doc.roundedRect(18, 3, LOGO_W + 4, LOGO_H, 2, 2, "F");
+      doc.addImage(logoPdfDataUrl, "PNG", 20, 3, LOGO_W, LOGO_H, "fahrschule-me-logo", "FAST");
+      return 40;
+    } catch {
+      // Fallback: Text-Kopf unten
+    }
+  }
 
   // "DRIVE" in white bold
   doc.setFont("helvetica", "bold");
