@@ -80,18 +80,26 @@ const PresentationEmbedViewer = ({ url, title, onClose, onSwitchToPdf, videos = 
           allow="autoplay; fullscreen; encrypted-media"
           allowFullScreen
         />
-        <InkOverlay />
-
-        {!playing && videos.length > 0 && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex flex-wrap justify-center gap-2 px-3 max-w-full">
-            {[...videos].sort((a, b) => a.slide - b.slide).map((v, i) => (
-              <Button key={i} size="sm" onClick={() => openVideo(v)} className="font-body shadow-soft">
-                <Play className="w-4 h-4 mr-1" fill="currentColor" />
-                Video Folie {v.slide}{v.title ? `: ${v.title}` : ""}
-              </Button>
-            ))}
-          </div>
-        )}
+        <InkOverlay
+          leading={
+            !playing && videos.length > 0 ? (
+              <>
+                {[...videos].sort((a, b) => a.slide - b.slide).map((v, i) => (
+                  <Button
+                    key={i}
+                    size="sm"
+                    onClick={() => openVideo(v)}
+                    className="font-body"
+                    title={`Video Folie ${v.slide}${v.title ? `: ${v.title}` : ""}`}
+                  >
+                    <Play className="w-4 h-4 mr-1" fill="currentColor" />
+                    {v.title || `Video ${i + 1}`}
+                  </Button>
+                ))}
+              </>
+            ) : null
+          }
+        />
 
         {playing && (
           <div className="absolute inset-0 z-20 bg-black flex flex-col">
