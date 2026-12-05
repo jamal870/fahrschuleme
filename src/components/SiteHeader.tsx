@@ -80,7 +80,7 @@ const SiteHeader = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-40 bg-card border-b-2 border-primary shadow-soft">
+    <nav className="sticky top-0 z-40 bg-card/85 backdrop-blur-xl border-b border-border">
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-1 shrink-0" onClick={close}>
           <BrandLogo imgClassName="h-16 md:h-20 w-auto" />
