@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { Film, Plus, Trash2, Upload } from "lucide-react";
 import type { SlideVideo } from "@/lib/presentation-videos";
+import { loadSlideTitles, type SlideTitle } from "@/lib/pdf-slide-titles";
 
 const BUCKET = "presentations";
 
@@ -23,6 +24,8 @@ type Props = {
   presentationId: string;
   presentationTitle: string;
   videos: SlideVideo[];
+  /** Signierte URL der PDF-Version: ermöglicht die Folienwahl nach Titel */
+  pdfUrl?: string | null;
   onClose: () => void;
   onSaved: () => void;
 };
@@ -31,9 +34,24 @@ const PresentationVideosDialog = ({
   presentationId,
   presentationTitle,
   videos,
+  pdfUrl,
   onClose,
   onSaved,
 }: Props) => {
+  const [titles, setTitles] = useState<SlideTitle[] | null>(null);
+  const [search, setSearch] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    if (!pdfUrl) return;
+    let cancelled = false;
+    loadSlideTitles(pdfUrl)
+      .then((t) => !cancelled && setTitles(t))
+      .catch(() => !cancelled && setTitles([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [pdfUrl]);
+
   const [list, setList] = useState<SlideVideo[]>(videos);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -124,6 +142,44 @@ const PresentationVideosDialog = ({
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
+
+              {pdfUrl && (
+                <div className="space-y-1">
+                  <Label className="font-body text-xs">
+                    Folie nach Titel suchen {titles === null ? "(lädt …)" : `(${titles.length} Folien)`}
+                  </Label>
+                  <Input
+                    value={search[i] ?? ""}
+                    placeholder="z. B. Spur Wahl, Blickführung, Geschwindigkeit"
+                    onChange={(e) => setSearch((prev) => ({ ...prev, [i]: e.target.value }))}
+                  />
+                  {(search[i] ?? "").trim() && titles && (
+                    <div className="border border-border max-h-44 overflow-y-auto" style={{ borderRadius: "3px" }}>
+                      {titles
+                        .filter((t) => t.title.toLowerCase().includes((search[i] ?? "").trim().toLowerCase()))
+                        .slice(0, 30)
+                        .map((t) => (
+                          <button
+                            key={t.page}
+                            type="button"
+                            onClick={() => {
+                              update(i, { slide: t.page });
+                              setSearch((prev) => ({ ...prev, [i]: "" }));
+                            }}
+                            className="w-full text-left px-3 py-2 text-sm font-body hover:bg-section-alt border-b border-border last:border-b-0"
+                          >
+                            <span className="font-semibold">Folie {t.page}</span> – {t.title || "(ohne Text)"}
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                  {titles && titles.find((t) => t.page === Number(v.slide)) && (
+                    <p className="font-body text-xs text-muted-foreground">
+                      Gewählt: Folie {v.slide} – {titles.find((t) => t.page === Number(v.slide))?.title || "(ohne Text)"}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-1">
                 <Label className="font-body text-xs">Video-Link (YouTube, Vimeo oder MP4)</Label>
