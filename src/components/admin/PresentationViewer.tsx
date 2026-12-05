@@ -294,9 +294,16 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc,
           <div className="absolute inset-0 bg-black flex flex-col">
             <div className="flex items-center justify-between gap-3 px-4 py-2">
               <span className="font-heading font-bold text-white truncate">{playing.title}</span>
-              <Button variant="ghost" size="icon" onClick={() => setPlaying(null)} aria-label="Video schliessen">
-                <X className="w-4 h-4 text-white" />
-              </Button>
+              <div className="flex items-center gap-2">
+                {page < total && (
+                  <Button size="sm" onClick={() => { setPlaying(null); next(); }} className="font-body">
+                    Weiter zur nächsten Folie <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
+                )}
+                <Button variant="ghost" size="icon" onClick={() => setPlaying(null)} aria-label="Video schliessen">
+                  <X className="w-4 h-4 text-white" />
+                </Button>
+              </div>
             </div>
             <div className="flex-1 min-h-0 flex items-center justify-center">
               {playing.embed ? (
@@ -308,7 +315,13 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc,
                   allowFullScreen
                 />
               ) : (
-                <video src={playing.src} controls autoPlay className="max-w-full max-h-full" />
+                <video
+                  src={playing.src}
+                  controls
+                  autoPlay
+                  className="max-w-full max-h-full"
+                  onEnded={() => { setPlaying(null); if (page < total) next(); }}
+                />
               )}
             </div>
           </div>
