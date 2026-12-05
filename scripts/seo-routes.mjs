@@ -155,7 +155,7 @@ export const SEO_ROUTES = [
   {
     path: "/kurstermine",
     sitemap: { changefreq: "daily", priority: 0.9 },
-    title: "Motorrad-Grundkurs Termine 2026 Wettingen | Fahrschule me",
+    title: "Motorrad-Grundkurs in Wettingen: Termine & Buchung | Fahrschule me",
     description:
       "Alle aktuellen MGK-Termine in Wettingen: Teil 1, 2 und 3 mit freien Plätzen, Preisen und direkter Online-Buchung bei Fahrschule me.",
   },
