@@ -417,3 +417,12 @@ body:not(:has(.admin-scope)) footer.border-t-2.border-primary {
   border-top-width: 1px;
   border-color: hsl(var(--border));
 }
+
+/* Öffentlicher Look: Infoboxen mit Akzentbalken (border-l-4 border-primary) als ruhige blaue Hinweisbox.
+   Der Admin-Bereich bleibt unverändert. */
+body:not(:has(.admin-scope)) .border-l-4.border-primary {
+  background-color: hsl(var(--primary) / 0.06);
+  border: 1px solid hsl(var(--primary) / 0.22);
+  border-left: 4px solid hsl(var(--primary));
+  border-radius: var(--radius-inline) !important;
+}

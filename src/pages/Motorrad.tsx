@@ -30,7 +30,7 @@ const Motorrad = () => (
     </header>
 
       <section className="bg-card py-10">
-        <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+        <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
           <h2 className="text-2xl font-heading font-bold text-foreground">Dein Weg zum Motorradführerschein</h2>
           <p>Der Motorradführerschein umfasst mehr als das sichere Bedienen der Maschine. Zum Lernen gehören auch Blickführung, Bremsen, Kurvenfahren und das Einschätzen von Verkehrssituationen.</p>
           <p>Auf dieser Seite findest du einen Einstieg in die Motorrad-Ausbildung in Wettingen und die dazugehörigen Grundkurse. Welche Ausbildung zu dir passt, hängt unter anderem von deinem bisherigen Führerausweis und der gewünschten Kategorie ab.</p>
@@ -73,10 +73,10 @@ const Motorrad = () => (
           ))}
         </div>
         <div className="flex flex-wrap gap-4 mt-8">
-          <Link to="/kurstermine/" className="inline-flex items-center justify-center px-6 py-3 border-2 border-primary text-primary font-heading font-bold text-sm hover:bg-primary/10 transition-colors">
+          <Link to="/kurstermine/" className="rounded-[var(--radius-inline)] inline-flex items-center justify-center px-6 py-3 border-2 border-primary text-primary font-heading font-bold text-sm hover:bg-primary/10 transition-colors">
             Grundkurs-Termine in Wettingen ansehen
           </Link>
-          <Link to="/grundkurs/" className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground font-heading font-bold text-sm hover:opacity-90 transition-opacity">
+          <Link to="/grundkurs/" className="rounded-[var(--radius-inline)] inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground font-heading font-bold text-sm hover:opacity-90 transition-opacity">
             Motorrad-Grundkurs buchen
           </Link>
         </div>
@@ -84,7 +84,7 @@ const Motorrad = () => (
     </section>
 
     <section className="bg-card py-12">
-      <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+      <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
         <h2 className="text-2xl font-heading font-bold text-foreground">Motorradfahrschule in Wettingen: So läuft die Ausbildung ab</h2>
         <ol className="list-decimal pl-5 space-y-2">
           <li>Sehtest machen, Nothelferkurs bei einem anerkannten Anbieter absolvieren und das Gesuch bei der Wohngemeinde einreichen.</li>
@@ -105,7 +105,7 @@ const Motorrad = () => (
     </section>
 
     <section className="bg-section-alt py-12">
-      <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+      <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
         <h2 className="text-2xl font-heading font-bold text-foreground">Kosten für die Motorrad-Ausbildung</h2>
         <ul className="space-y-1">
           {[...tenantConfig.pricing.motorradGrundkurs, ...tenantConfig.pricing.motorrad].map((item) => (
@@ -122,7 +122,7 @@ const Motorrad = () => (
     </section>
 
     <section className="bg-card py-12">
-      <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+      <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
         <h2 className="text-2xl font-heading font-bold text-foreground">Häufige Fragen zum Motorradführerschein</h2>
         <h3 className="font-heading font-bold text-foreground">Ist der Grundkurs obligatorisch?</h3>
         <p>Ja. Für A1, A2 und A ist der Motorrad-Grundkurs mit 12 Stunden in drei Teilen vorgeschrieben.</p>
@@ -143,7 +143,7 @@ const Motorrad = () => (
     </div>
 
     <section className="bg-card py-10">
-      <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-3">
+      <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-3">
         <h2 className="text-2xl font-heading font-bold text-foreground">Grundkurs und zusätzliche Fahrstunden</h2>
         <p>Die Grundkursübersicht zeigt drei Teile mit jeweils vier Stunden Praxis. Daneben bietet die Fahrschule individuelle Motorrad-Fahrstunden, Vorschulung und Vor-Prüfungsfahrten an. Diese Angebote erfüllen unterschiedliche Aufgaben: Der Grundkurs ist als Kurs gegliedert, während du dich für zusätzliche Fahrpraxis über Fahrstunden informieren kannst.</p>
       </div>

@@ -75,7 +75,7 @@ const LocalLandingPage = (p: LocalLandingProps) => {
             <MapPin className="w-3.5 h-3.5" />
             <span className="text-xs font-heading font-bold uppercase tracking-widest">{p.badge}</span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4 leading-tight max-w-3xl">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl break-words font-heading font-bold text-foreground mb-4 leading-tight max-w-3xl">
             {p.h1} {p.h1Accent && <span className="text-primary">{p.h1Accent}</span>}
           </h1>
           <p className="text-lg font-body text-muted-foreground max-w-2xl leading-relaxed mb-6">{p.intro}</p>

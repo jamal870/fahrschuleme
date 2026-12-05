@@ -86,7 +86,7 @@ const Angebote = () => {
       </header>
 
       <section className="bg-card py-10">
-        <div className="max-w-5xl mx-auto px-6 font-body text-muted-foreground space-y-4">
+        <div className="max-w-6xl mx-auto px-6 [&>p]:max-w-3xl [&>ul]:max-w-3xl [&>ol]:max-w-3xl font-body text-muted-foreground space-y-4">
           <h2 className="text-2xl font-heading font-bold text-foreground">Angebote vergleichen und passend auswählen</h2>
           <p>Die Angebote für Fahrschüler richten sich an unterschiedliche Ausbildungswege. Prüfe bei jeder Aktion, ob sie Auto-Fahrstunden, Motorrad-Fahrstunden oder einen Motorrad-Grundkurs betrifft. Wichtig sind die enthaltenen Leistungen, ein gegebenenfalls angegebener Aktionszeitraum und die Hinweise zur Buchung. Ein günstiger Preis ist vor allem dann hilfreich, wenn das Angebot zu deinem tatsächlichen Lernbedarf passt.</p>
           <p>Aktuelle Aktionen werden auf dieser Seite angezeigt. Wenn gerade keine Aktion verfügbar ist, kannst du dich über die regulären Preise und Kurstermine informieren. Hast du Fragen zu einem Angebot oder bereits eine Buchung, kläre vor einer weiteren Anmeldung, welche Leistungen für dich infrage kommen. Über die Kontaktseite erreichst du die Fahrschule für eine persönliche Rückfrage.</p>
@@ -111,7 +111,7 @@ const Angebote = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {items.map((p, idx) => (
-                <article key={p.id} className="bg-card border border-border rounded-xl shadow-soft p-7 flex flex-col">
+                <article key={p.id} className="bg-card border border-border rounded-[var(--radius-inline)] shadow-soft p-7 flex flex-col">
                   {p.badge && (
                     <div className="inline-flex items-center gap-1.5 self-start bg-primary text-primary-foreground text-[10px] font-heading font-bold uppercase tracking-widest px-3 py-1.5 mb-4" style={{ borderRadius: "3px" }}>
                       <Tag className="w-3 h-3" />

@@ -361,7 +361,7 @@ export default function GrundkursBuchen() {
       <SiteHeader />
 
 
-      <div className="max-w-5xl mx-auto px-6 pb-20">
+      <div className="max-w-5xl mx-auto px-6 pt-10 pb-20">
         {/* Title */}
         <div className="text-center mb-2">
           <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">
@@ -379,7 +379,7 @@ export default function GrundkursBuchen() {
             <div className="mt-4 flex justify-center">
               <Link
                 to="/grundkurs/?a1=1"
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold shadow-md hover:bg-primary/90 transition-colors"
+                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-[var(--radius-inline)] font-semibold hover:bg-primary/90 transition-colors"
               >
                 🏍️ Bereits im Besitz von A1? Nur Teil 3 buchen – CHF 250
               </Link>
@@ -416,7 +416,7 @@ export default function GrundkursBuchen() {
           </div>
         )}
 
-        <div className="bg-primary/5 border border-primary/10 rounded-xl p-3 text-center mb-8">
+        <div className="bg-primary/5 border border-primary/10 rounded-[var(--radius-inline)] p-3 text-center mb-8">
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">Keine passenden Kursdaten gefunden???</strong> Kursteil 3 bis 50 cm³ auf Anfrage!
           </p>
@@ -484,7 +484,7 @@ export default function GrundkursBuchen() {
                 </h2>
 
                 {/* Summary */}
-                <div className="bg-card border border-border rounded-xl p-5 mb-6">
+                <div className="bg-card border border-border rounded-[var(--radius-inline)] p-5 mb-6">
                   <h3 className="font-semibold text-foreground mb-4">Ihre gewählten Kurstermine:</h3>
                   <div className="space-y-4">
                     {selectedCourses.map(({ part, course }) => {
@@ -493,7 +493,7 @@ export default function GrundkursBuchen() {
                       const hasDiscount = discounted < original;
                       return (
                         <div key={part}>
-                          <div className="bg-primary text-primary-foreground text-center py-1.5 rounded-lg text-sm font-semibold mb-2">
+                          <div className="bg-primary text-primary-foreground text-center py-1.5 rounded-[var(--radius-inline)] text-sm font-semibold mb-2">
                             MGK Teil {part}
                           </div>
                           <div className="space-y-0.5">
@@ -539,7 +539,7 @@ export default function GrundkursBuchen() {
                 </div>
 
                 {/* Personal Details */}
-                <div className="bg-muted/50 rounded-xl p-6">
+                <div className="bg-muted/50 rounded-[var(--radius-inline)] p-6">
                   <h3 className="font-semibold text-primary mb-4">Persönliche Daten</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -816,7 +816,7 @@ function CourseSection({
               return (
                 <div
                   key={course.id}
-                  className="text-left bg-muted/40 rounded-xl border-2 border-dashed border-border p-4 opacity-90"
+                  className="text-left bg-muted/40 rounded-[var(--radius-inline)] border-2 border-dashed border-border p-4 opacity-90"
                 >
                   <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{weekdayFromDate(course.date)}</p>
 
@@ -845,9 +845,9 @@ function CourseSection({
                 disabled={disabled}
                 onClick={() => !disabled && onSelect(course)}
                 title={disabled ? `Bitte zuerst Teil ${partNum - 1} auswählen` : undefined}
-                className={`text-left bg-card rounded-xl border-2 p-4 transition-colors ${
+                className={`text-left bg-card rounded-[var(--radius-inline)] border-2 p-4 transition-colors ${
                   isSelected
-                    ? "border-primary bg-primary/5 shadow-md"
+                    ? "border-primary bg-primary/5"
                     : disabled
                       ? "border-border opacity-60 cursor-not-allowed"
                       : "border-border hover:border-primary/30"

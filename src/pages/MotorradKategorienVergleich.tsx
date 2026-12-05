@@ -238,8 +238,8 @@ const MotorradKategorienVergleich = () => (
         </div>
       </section>
 
-      <p className="flex gap-3 text-xs text-muted-foreground mb-10">
-        <Info className="w-4 h-4 flex-shrink-0 mt-0.5 text-primary" />
+      <p className="text-xs text-muted-foreground mb-10">
+        <Info className="w-4 h-4 inline-block align-[-3px] mr-3 text-primary" />
         Angaben zu Alter und Leistung folgen der Schweizer Verkehrszulassungsverordnung (Stand August 2026), siehe die
         Ausweiskategorien bei{" "}
         <a
