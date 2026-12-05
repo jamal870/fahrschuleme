@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X, Play, Pen, Eraser, Undo2, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X, Film, Play, Pen, Eraser, Undo2, Trash2 } from "lucide-react";
 import { getEmbedUrl, type SlideVideo } from "@/lib/presentation-videos";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -296,6 +296,16 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc,
                 <span className="font-heading font-bold text-lg text-foreground">{v.title || `Video ${i + 1}`}</span>
                 <span className="font-body text-sm text-muted-foreground">Zum Abspielen anklicken</span>
               </button>
+            ))}
+          </div>
+        )}
+
+        {!playing && slideVideos.length > 0 && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-wrap justify-center gap-2 px-3">
+            {slideVideos.map((v, i) => (
+              <Button key={i} size="sm" onClick={() => openVideo(v)} className="font-body sheen shadow-elegant">
+                <Film className="w-4 h-4 mr-1" /> {v.title || `Video ${i + 1}`}
+              </Button>
             ))}
           </div>
         )}
