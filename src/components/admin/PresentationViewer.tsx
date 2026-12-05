@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X, Film, Pen, Eraser, Undo2, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X, Play, Pen, Eraser, Undo2, Trash2 } from "lucide-react";
 import { getEmbedUrl, type SlideVideo } from "@/lib/presentation-videos";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -281,11 +281,21 @@ const PresentationViewer = ({ url, title, onClose, videos = [], resolveVideoSrc,
         )}
 
         {!playing && slideVideos.length > 0 && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-wrap justify-center gap-2 px-3">
+          <div className="absolute inset-0 flex flex-wrap items-center justify-center gap-6 p-6 pointer-events-none">
             {slideVideos.map((v, i) => (
-              <Button key={i} size="sm" onClick={() => openVideo(v)} className="font-body sheen shadow-elegant">
-                <Film className="w-4 h-4 mr-1" /> {v.title || `Video ${i + 1}`}
-              </Button>
+              <button
+                key={i}
+                type="button"
+                onClick={() => openVideo(v)}
+                aria-label={`Video abspielen: ${v.title || `Video ${i + 1}`}`}
+                className="pointer-events-auto group flex flex-col items-center gap-3 rounded-2xl bg-card/90 backdrop-blur border border-border shadow-soft px-10 py-8 transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <span className="flex items-center justify-center w-20 h-20 rounded-full bg-primary text-primary-foreground shadow-soft">
+                  <Play className="w-9 h-9 ml-1" fill="currentColor" />
+                </span>
+                <span className="font-heading font-bold text-lg text-foreground">{v.title || `Video ${i + 1}`}</span>
+                <span className="font-body text-sm text-muted-foreground">Zum Abspielen anklicken</span>
+              </button>
             ))}
           </div>
         )}
