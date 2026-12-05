@@ -2,6 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import { isDuplicateSend, maskEmail } from '../_shared/email-idempotency.ts'
 
 // Configuration — eigener Versand über Resend, keine Lovable-Abhängigkeit.
 // Absenderdomain = die in Resend verifizierte Domain (DNS bei tajo.host.ch).
@@ -53,6 +54,7 @@ Deno.serve(async (req) => {
   let recipientEmail: string
   let idempotencyKey: string
   let messageId: string
+  let hasExplicitKey = false
   let templateData: Record<string, any> = {}
   try {
     const body = await req.json()
@@ -60,6 +62,7 @@ Deno.serve(async (req) => {
     recipientEmail = body.recipientEmail || body.recipient_email
     messageId = crypto.randomUUID()
     idempotencyKey = body.idempotencyKey || body.idempotency_key || messageId
+    hasExplicitKey = !!(body.idempotencyKey || body.idempotency_key)
     if (body.templateData && typeof body.templateData === 'object') {
       templateData = body.templateData
     }
@@ -187,6 +190,63 @@ Deno.serve(async (req) => {
     }
   }
 
+
+  // Idempotenz: gleicher expliziter Key + Template + Empfänger wird nicht erneut
+  // eingereiht. Fail-open: bei Prüffehler wird normal versendet.
+  if (hasExplicitKey) {
+    try {
+      const { data: pendingRows, error: idemError } = await supabase
+        .from('email_send_log')
+        .select('message_id, template_name, recipient_email, status, created_at, metadata')
+        .eq('status', 'pending')
+        .eq('template_name', templateName)
+        .eq('metadata->>idempotency_key', idempotencyKey)
+      if (idemError) {
+        console.error('Idempotency check failed — sending normally', idemError)
+      } else {
+        const ids = (pendingRows || [])
+          .map((r: { message_id: string | null }) => r.message_id)
+          .filter((id: string | null): id is string => !!id)
+        let allRows = pendingRows || []
+        let lookupFailed = false
+        if (ids.length > 0) {
+          const { data: related, error: relError } = await supabase
+            .from('email_send_log')
+            .select('message_id, template_name, recipient_email, status, created_at, metadata')
+            .in('message_id', ids)
+          if (relError) {
+            console.error('Idempotency status lookup failed — sending normally', relError)
+            lookupFailed = true
+          } else {
+            allRows = [...allRows, ...(related || [])]
+          }
+        }
+        if (
+          !lookupFailed &&
+          isDuplicateSend(allRows, {
+            idempotencyKey,
+            templateName,
+            recipient: effectiveRecipient,
+          })
+        ) {
+          console.log('Duplicate email request skipped', {
+            idempotencyKey,
+            templateName,
+            recipient: maskEmail(effectiveRecipient),
+          })
+          return new Response(
+            JSON.stringify({ success: true, queued: false, duplicate: true }),
+            {
+              status: 200,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            }
+          )
+        }
+      }
+    } catch (err) {
+      console.error('Idempotency check threw — sending normally', err)
+    }
+  }
 
   // Load admin-editable email settings and merge into template data as `settings`
   const { data: emailSettings } = await supabase
@@ -379,6 +439,7 @@ Deno.serve(async (req) => {
     template_name: templateName,
     recipient_email: effectiveRecipient,
     status: 'pending',
+    ...(hasExplicitKey ? { metadata: { idempotency_key: idempotencyKey } } : {}),
   })
 
   const fromName = emailSettings?.from_name || SITE_NAME
